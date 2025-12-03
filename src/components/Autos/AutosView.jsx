@@ -91,47 +91,99 @@ const AutosView = ({
       form.resetFields();
     };
 
-    const handleSubmit = async () => {
-      try {
-        const values = await form.validateFields();
-        setSubmitLoading(true);
-        
-        const payload = {
-          Marca: values.Marca,
-          Modelo: values.Modelo,
-          Anio: parseInt(values.Anio),
-          IdCategoria: parseInt(values.IdCategoria),
-          IdTransmision: parseInt(values.IdTransmision),
-          Capacidad: parseInt(values.Capacidad) || 5,
-          PrecioDia: parseFloat(values.PrecioDia) || 0,
-          PrecioNormal: parseFloat(values.PrecioNormal) || 0,
-          PrecioActual: parseFloat(values.PrecioActual) || parseFloat(values.PrecioDia) || 0,
-          Matricula: values.Matricula || '',
-          IdPromocion: values.IdPromocion ? parseInt(values.IdPromocion) : null,
-          PorcentajeDescuento: parseFloat(values.PorcentajeDescuento) || 0,
-          Estado: values.Estado || 'Disponible',
-          Descripcion: values.Descripcion || '',
-          IdSucursal: parseInt(values.IdSucursal),
-          UrlImagen: values.UrlImagen || ''
-        };
-
-        if (autoActual) {
-          payload.IdVehiculo = autoActual.IdVehiculo;
+const handleSubmit = async () => {
+  try {
+    const values = await form.validateFields();
+    setSubmitLoading(true);
+    
+    console.log('🔍 Valores del formulario ANTES de limpiar:', values);
+    console.log('🔍 Claves del formulario:', Object.keys(values));
+    
+    // 🚨 FUNCIÓN HELPER: Limpiar valores vacíos y convertir tipos
+    const cleanValue = (value, type = 'string', allowEmpty = false) => {
+      // Si es string vacío, null o undefined
+      if (value === '' || value === null || value === undefined) {
+        // Para strings, si allowEmpty es true, devolver string vacío, sino null
+        if (type === 'string' && allowEmpty) {
+          return '';
         }
-        let success = false;
-        if (autoActual) {
-          success = await onEditar(autoActual.IdVehiculo, payload);
-        } else {
-          success = await onCrear(payload);
-        }
-
-        if (success) cerrarModal();
-      } catch (error) {
-        console.error('❌ Error en validación del formulario:', error);
-      } finally {
-        setSubmitLoading(false);
+        return null;
+      }
+      
+      // Convertir según el tipo
+      switch(type) {
+        case 'int':
+          const intValue = parseInt(value);
+          return isNaN(intValue) ? null : intValue;
+        case 'float':
+          const floatValue = parseFloat(value);
+          return isNaN(floatValue) ? null : floatValue;
+        default:
+          // Para strings, si está vacío después de trim, retornar null
+          if (typeof value === 'string') {
+            const trimmed = value.trim();
+            return trimmed === '' ? null : trimmed;
+          }
+          return value;
       }
     };
+    
+    // 🛡️ Construir payload limpio SIN STRINGS VACÍOS
+    const payload = {
+      Marca: cleanValue(values.Marca) || null,
+      Modelo: cleanValue(values.Modelo) || null,
+      Anio: cleanValue(values.Anio, 'int'),
+      IdCategoria: cleanValue(values.IdCategoria, 'int'),
+      IdTransmision: cleanValue(values.IdTransmision, 'int'),
+      Capacidad: cleanValue(values.Capacidad, 'int') || 5,
+      PrecioDia: cleanValue(values.PrecioDia, 'float') || 0,
+      PrecioNormal: cleanValue(values.PrecioNormal, 'float') || 0,
+      PrecioActual: cleanValue(values.PrecioActual, 'float') || cleanValue(values.PrecioDia, 'float') || 0,
+      Matricula: cleanValue(values.Matricula) || null, // ← Cambio crítico: null en lugar de ''
+      IdPromocion: cleanValue(values.IdPromocion, 'int'),
+      PorcentajeDescuento: cleanValue(values.PorcentajeDescuento, 'float') || 0,
+      Estado: cleanValue(values.Estado) || 'Disponible',
+      Descripcion: cleanValue(values.Descripcion) || null, // ← Cambio: null en lugar de ''
+      IdSucursal: cleanValue(values.IdSucursal, 'int'),
+      UrlImagen: cleanValue(values.UrlImagen) || null // ← Cambio: null en lugar de ''
+    };
+
+    // 🚨 ELIMINAR explícitamente cualquier clave con nombre vacío
+    const cleanedPayload = {};
+    for (const [key, value] of Object.entries(payload)) {
+      if (key && key.trim() !== '') {
+        cleanedPayload[key] = value;
+      } else {
+        console.warn('⚠️ Se detectó y eliminó una clave vacía:', key);
+      }
+    }
+
+    if (autoActual) {
+      cleanedPayload.IdVehiculo = autoActual.IdVehiculo;
+    }
+
+    console.log('📤 Payload limpio a enviar:', cleanedPayload);
+    console.log('📤 Claves del payload:', Object.keys(cleanedPayload));
+
+    let success = false;
+    if (autoActual) {
+      success = await onEditar(autoActual.IdVehiculo, cleanedPayload);
+    } else {
+      success = await onCrear(cleanedPayload);
+    }
+
+    if (success) cerrarModal();
+  } catch (error) {
+    console.error('❌ Error en validación del formulario:', error);
+    console.error('❌ Detalles del error:', {
+      name: error.name,
+      message: error.message,
+      errorFields: error.errorFields
+    });
+  } finally {
+    setSubmitLoading(false);
+  }
+};
 
     // --- MODAL ELIMINAR ---
     const abrirModalEliminar = (auto) => {

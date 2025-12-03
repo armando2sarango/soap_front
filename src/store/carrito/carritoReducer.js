@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import {
-  fetchCarritos, createCarritoThunk, updateCarritoThunk, deleteCarritoThunk
+  fetchCarritos, createCarritoThunk, deleteCarritoThunk
 } from './thunks';
 
 const initialState = {
@@ -50,22 +50,7 @@ const carritosSlice = createSlice({
         state.error = action.payload || 'Error al agregar al carrito';
       })
       
-      // --- UPDATE (Editar cantidad, etc) ---
-      .addCase(updateCarritoThunk.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(updateCarritoThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        // Actualizamos el item en la lista local para que se vea el cambio
-        const index = state.items.findIndex(item => item.id === action.meta.arg.id);
-        if (index !== -1 && action.payload) {
-            state.items[index] = action.payload;
-        }
-      })
-      .addCase(updateCarritoThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || 'Error al actualizar item';
-      })
+      
       
       // --- DELETE ---
       .addCase(deleteCarritoThunk.pending, (state) => {

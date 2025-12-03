@@ -1,65 +1,112 @@
-import { makeRequest, HttpMethod } from '../../services/restCall';
+// src/api/facturas/restCalls.js (VERSIÓN SOAP)
 
+import { makeSoapRequest } from '../../services/soapClient';
+
+const FACTURA_NAMESPACE = "http://rentaautos.com.ec/"; // ⚠️ Verifica si es este namespace
+const FACTURA_SERVICE = process.env.REACT_APP_WS_FACTURA; 
+
+// ============================================================
+// 🔵 GET - Listar todas las facturas (Admin)
+// WebMethod: ListarTodasLasFacturas
+// ============================================================
 export async function getfacturas() {
-  try {
-    const response = await makeRequest(HttpMethod.GET, '/facturas');
+    const response = await makeSoapRequest(
+        FACTURA_SERVICE,
+        'ListarTodasLasFacturas',
+        {},
+        FACTURA_NAMESPACE
+    );
     
     if (!response.success) return [];
     
-    // ✅ CORRECCIÓN: Accedemos a response.data.data porque tu backend devuelve un objeto envoltorio
-    return response.data?.data || []; 
-
-  } catch (error) {
-    return [];
-  }
+    // El WS devuelve un array plano de DTOs
+    return Array.isArray(response.data) ? response.data : [];
 }
+
+// ============================================================
+// 🟣 GET - Listar facturas por usuario
+// WebMethod: ListarFacturasPorUsuario
+// ============================================================
 export async function getFacturasByUsuario(idUsuario) {
-  try {
-    const response = await makeRequest(HttpMethod.GET, `/facturas/usuario/${idUsuario}`);
+    const response = await makeSoapRequest(
+        FACTURA_SERVICE,
+        'ListarFacturasPorUsuario',
+        { idUsuario: idUsuario },
+        FACTURA_NAMESPACE
+    );
+    
     if (!response.success) return [];
-    return response.data?.data || response.data || [];
-  } catch (error) {
-    throw error;
-  }
+    
+    return Array.isArray(response.data) ? response.data : [];
 }
+
+// ============================================================
+// 🔍 GET - Obtener factura por ID
+// WebMethod: ObtenerFacturaPorId
+// ============================================================
 export async function getFacturaById(id) {
-  try {
-    // ✅ CORRECCIÓN: Usamos 'id', no 'idFactura'
-    const response = await makeRequest(HttpMethod.GET, `/facturas/${id}`);
+    const response = await makeSoapRequest(
+        FACTURA_SERVICE,
+        'ObtenerFacturaPorId',
+        { idFactura: id }, // ⚠️ El WebMethod podría esperar 'id' o 'idFactura'
+        FACTURA_NAMESPACE
+    );
+    
     if (!response.success) return null;
-    return response.data; // Aquí usualmente es directo si es un solo objeto, o response.data.data si devuelve array
-  } catch (error) {
-    return null;
-  }
+    
+    return response.data;
 }
 
+// ============================================================
+// 🟢 POST - Crear nueva factura
+// WebMethod: CrearFactura
+// ============================================================
 export async function createFactura(body) {
-  try {
-    const response = await makeRequest(HttpMethod.POST, '/facturas', body);
+    const response = await makeSoapRequest(
+        FACTURA_SERVICE,
+        'CrearFactura',
+        { 
+            facturaDto: body // ⚠️ Verificar si espera 'facturaDto' u otro nombre
+        },
+        FACTURA_NAMESPACE
+    );
+    
     if (!response.success) return null;
+    
     return response.data;
-  } catch (error) {
-    throw error;
-  }
 }
 
+// ============================================================
+// 🔧 PUT - Actualizar factura
+// WebMethod: ActualizarFactura
+// ============================================================
 export async function updateFactura(id, body) {
-  try {
-    // ✅ CORRECCIÓN: Usamos 'id'
-    const response = await makeRequest(HttpMethod.PUT, `/facturas/${id}`, body);
+    const response = await makeSoapRequest(
+        FACTURA_SERVICE,
+        'ActualizarFactura',
+        { 
+            idFactura: id, // ⚠️ Podría requerir el ID como parámetro separado
+            facturaDto: body
+        },
+        FACTURA_NAMESPACE
+    );
+    
     if (!response.success) return null;
+    
     return response.data;
-  } catch (error) {
-    throw error;
-  }
 }
 
+// ============================================================
+// 🔴 DELETE - Eliminar factura
+// WebMethod: EliminarFactura
+// ============================================================
 export async function deleteFactura(id) {
-  try {
-    // ✅ CORRECCIÓN: Usamos 'id'
-    const response = await makeRequest(HttpMethod.DELETE, `/facturas/${id}`);
+    const response = await makeSoapRequest(
+        FACTURA_SERVICE,
+        'EliminarFactura',
+        { idFactura: id }, // ⚠️ Verificar nombre del parámetro
+        FACTURA_NAMESPACE
+    );
+    
     return response.success;
-  } catch (error) {
-    throw error;
-  }
 }

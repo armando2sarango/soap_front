@@ -1,10 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 import {
   fetchReservas,
-  fetchReservaById,
   fetchReservasIdUsuario,
   createReservaThunk,
-  updateReservaThunk,
   updateEstadoReservaThunk,
   deleteReservaThunk
 } from './thunks';
@@ -61,21 +59,7 @@ const reservasSlice = createSlice({
         state.error = action.payload || action.error.message || 'Error al cargar reservas del usuario';
       })
 
-      // ============================================================
-      // 🔍 FETCH SINGLE BY ID
-      // ============================================================
-      .addCase(fetchReservaById.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchReservaById.fulfilled, (state, action) => {
-        state.loading = false;
-        state.selectedItem = action.payload;
-      })
-      .addCase(fetchReservaById.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || action.error.message || 'Error al cargar la reserva';
-      })
+      
 
       // ============================================================
       // 🟢 CREATE (CRÍTICO - Captura errores del banco)
@@ -107,25 +91,7 @@ const reservasSlice = createSlice({
 
       // ============================================================
       // 🟠 UPDATE
-      // ============================================================
-      .addCase(updateReservaThunk.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(updateReservaThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        state.error = null;
-        
-        // Actualizamos en la lista
-        const index = state.items.findIndex(r => r.IdReserva === action.meta.arg.id);
-        if (index !== -1) {
-          state.items[index] = { ...state.items[index], ...action.payload };
-        }
-      })
-      .addCase(updateReservaThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || action.error.message || 'Error al actualizar';
-      })
+      
 
       // ============================================================
       // 🔧 UPDATE ESTADO

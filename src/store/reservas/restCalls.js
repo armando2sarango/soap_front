@@ -1,99 +1,102 @@
-import { makeRequest, HttpMethod } from '../../services/restCall';
+// src/api/reservas/restCalls.js
+
+import { makeSoapRequest } from '../../services/soapClient';
+
+// ⚠️ CAMBIAR ESTO: Usar el namespace correcto del WebService
+const RESERVA_NAMESPACE = "http://rentaautos.com/";
+const RESERVA_SERVICE = process.env.REACT_APP_WS_RESERVA; 
 
 // ============================================================
-// 🔵 GET - Listar todas las reservas
+// 🔵 GET - Listar todas las reservas (Admin)
 // ============================================================
 export async function getReservas() {
-  try {
-    const response = await makeRequest(HttpMethod.GET, '/reservas');
-    if (!response.success) return [];
-    const datos = response.data;
-    if (Array.isArray(datos)) return datos;
-    if (datos && Array.isArray(datos.Items)) return datos.Items;
-    
-    return []; 
-  } catch (error) {
-    return [];
-  }
+    const response = await makeSoapRequest(
+        RESERVA_SERVICE,
+        'ObtenerReservas',
+        {},
+        RESERVA_NAMESPACE // Ahora será: http://rentaautos.com/ObtenerReservas
+    );
+    if (!response.success) throw new Error(response.error);
+    return Array.isArray(response.data) ? response.data : [];
 }
-export async function getReservaByIdUsuario(idUsuario) {
-  try {
-    const response = await makeRequest(HttpMethod.GET, `/reservas/usuario/${idUsuario}`);
-    if (!response.success) return []; 
-    const datos = response.data;
-    if (Array.isArray(datos)) return datos;
-    if (datos && Array.isArray(datos.Items)) return datos.Items;
 
-    return [];
-  } catch (error) {
-    return [];
-  }
+// ============================================================
+// 🟣 GET - Listar por Usuario
+// ============================================================
+export async function getReservaByIdUsuario(idUsuario) {
+    const response = await makeSoapRequest(
+        RESERVA_SERVICE,
+        'ObtenerReservasPorUsuario',
+        { idUsuario: idUsuario },
+        RESERVA_NAMESPACE
+    );
+    if (!response.success) {
+        console.error(response.error);
+        return [];
+    }
+    return Array.isArray(response.data) ? response.data : [];
 }
+
+// ============================================================
+// 🔍 GET - Obtener reserva por ID
+// ============================================================
 export async function getReservaById(id) {
-  try {
-    const response = await makeRequest(HttpMethod.GET, `/reservas/${id}`);
-    if (!response.success) return null;
+    const response = await makeSoapRequest(
+        RESERVA_SERVICE,
+        'ObtenerReservaPorId',
+        { idReserva: id },
+        RESERVA_NAMESPACE
+    );
+    if (!response.success) throw new Error(response.error);
     return response.data;
-  } catch (error) {
-    throw error;
-  }
 }
-export async function createReserva(body) {
-  try {
-    const response = await makeRequest(HttpMethod.POST, '/reservas', body);
-    if (!response.success) {
-      const mensajeError = response.error || 'Error al crear la reserva';
-      throw new Error(mensajeError);
-    }
-    
-    return response.data;
-    
-  } catch (error) {
-    throw error;
-  }
-}
-export async function updateReserva(id, body) {
-  try {
-    const response = await makeRequest(HttpMethod.PUT, `/reservas/${id}`, body);
+
+// ============================================================
+// 🟢 POST - Crear nueva reserva
+// ============================================================
+export async function createReserva(reservaData) {
+    const response = await makeSoapRequest(
+        RESERVA_SERVICE,
+        'CrearReserva', 
+        { 
+            reserva: reservaData 
+        },
+        RESERVA_NAMESPACE
+    );
     
     if (!response.success) {
-      const mensajeError = response.error || 'Error al actualizar la reserva';
-      throw new Error(mensajeError);
+        throw new Error(response.error || "Fallo en la comunicación SOAP al crear reserva.");
     }
-    
-    return response.data;
-    
-  } catch (error) {
-    throw error;
-  }
+    return { idReserva: response.data }; 
 }
-export async function updateEstado(idReserva, nuevoEstado, body = {}) {
-  try {
-    const response = await makeRequest(HttpMethod.PATCH, `/reservas/${idReserva}/estado/${nuevoEstado}`, body);
-    
-    if (!response.success) {
-      const mensajeError = response.error || 'Error al cambiar el estado';
-      throw new Error(mensajeError);
-    }
-    
-    return response.data;
-    
-  } catch (error) {
-    throw error;
-  }
+
+// ============================================================
+// 🔧 PATCH - Cambiar Estado
+// ============================================================
+export async function updateEstado(idReserva, nuevoEstado) {
+    const response = await makeSoapRequest(
+        RESERVA_SERVICE,
+        'CambiarEstadoReserva',
+        { 
+            idReserva: idReserva,
+            nuevoEstado: nuevoEstado
+        },
+        RESERVA_NAMESPACE
+    );
+    if (!response.success) throw new Error(response.error);
+    return true; 
 }
+
+// ============================================================
+// 🔴 DELETE - Eliminar reserva
+// ============================================================
 export async function deleteReserva(id) {
-  try {
-    const response = await makeRequest(HttpMethod.DELETE, `/reservas/${id}`);
-    
-    if (!response.success) {
-      const mensajeError = response.error || 'Error al eliminar la reserva';
-      throw new Error(mensajeError);
-    }
-    
-    return response.success;
-    
-  } catch (error) {
-    throw error;
-  }
+    const response = await makeSoapRequest(
+        RESERVA_SERVICE,
+        'EliminarReserva',
+        { idReserva: id },
+        RESERVA_NAMESPACE
+    );
+    if (!response.success) throw new Error(response.error);
+    return true; 
 }

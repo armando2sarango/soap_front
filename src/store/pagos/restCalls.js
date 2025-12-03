@@ -1,82 +1,125 @@
-import { makeRequest, HttpMethod } from '../../services/restCall';
+// src/api/pagos/restCalls.js
+// Migración de REST a SOAP para Pagos
 
-// GET: Listar todos (Admin)
+import { makeSoapRequest } from '../../services/soapClient'; // Tu cliente SOAP
+
+// ⚠️ Namespace del WebService de Pagos. (Asumimos el que está en el .asmx.cs)
+const PAGOS_NAMESPACE = "http://rentaautos.com.ec/ws/"; 
+const PAGOS_SERVICE = process.env.REACT_APP_WS_PAGO; 
+
+// ============================================================
+// 🔵 GET: Listar todos los Pagos (Admin)
+// WebMethod C#: ListarPagos
+// ============================================================
 export async function getPagos() {
-  try {
-    const response = await makeRequest(HttpMethod.GET, '/pagos');
-    if (!response.success) return [];
-    // El backend devuelve { data: [...] }
-    return response.data?.data || []; 
-  } catch (error) {
-    return [];
-  }
+    const response = await makeSoapRequest(
+        PAGOS_SERVICE,
+        'ListarPagos', // Nombre exacto del WebMethod
+        {},
+        PAGOS_NAMESPACE
+    );
+    if (!response.success) throw new Error(response.error);
+    // El WS devuelve un array plano de DTOs
+    return Array.isArray(response.data) ? response.data : [];
 }
 
-// GET: Por ID
+// ============================================================
+// 🔍 GET: Obtener Pago por ID
+// WebMethod C#: ObtenerPagoPorId
+// ============================================================
 export async function getPagoById(id) {
-  try {
-    const response = await makeRequest(HttpMethod.GET, `/pagos/${id}`);
-    if (!response.success) return null;
-    return response.data?.data || response.data;
-  } catch (error) {
-    return null;
-  }
+    const response = await makeSoapRequest(
+        PAGOS_SERVICE,
+        'ObtenerPagoPorId',
+        { idPago: id }, // Parámetro 'idPago' esperado
+        PAGOS_NAMESPACE
+    );
+    // Si falla la lógica (ej: ID inválido), lanza error.
+    if (!response.success) throw new Error(response.error);
+    return response.data; 
 }
 
-// GET: Por Reserva
+// ============================================================
+// 🟣 GET: Pagos por Reserva
+// WebMethod C#: ListarPagosPorReserva
+// ============================================================
 export async function getPagosByReserva(idReserva) {
-  try {
-    const response = await makeRequest(HttpMethod.GET, `/pagos/reserva/${idReserva}`);
-    if (!response.success) return [];
-    return response.data?.data || [];
-  } catch (error) {
-    return [];
-  }
+    const response = await makeSoapRequest(
+        PAGOS_SERVICE,
+        'ListarPagosPorReserva',
+        { idReserva: idReserva }, // Parámetro 'idReserva' esperado
+        PAGOS_NAMESPACE
+    );
+    if (!response.success) throw new Error(response.error);
+    return Array.isArray(response.data) ? response.data : [];
 }
 
-// ✅ GET: Por Usuario (NUEVO - Para el historial del cliente)
+// ============================================================
+// 👤 GET: Pagos por Usuario
+// WebMethod C#: ListarPagosPorUsuario
+// ============================================================
 export async function getPagosByUsuario(idUsuario) {
-  try {
-    const response = await makeRequest(HttpMethod.GET, `/pagos/usuario/${idUsuario}`);
-    if (!response.success) return [];
-    return response.data?.data || [];
-  } catch (error) {
-    return [];
-  }
+    const response = await makeSoapRequest(
+        PAGOS_SERVICE,
+        'ListarPagosPorUsuario',
+        { idUsuario: idUsuario }, // Parámetro 'idUsuario' esperado
+        PAGOS_NAMESPACE
+    );
+    if (!response.success) throw new Error(response.error);
+    return Array.isArray(response.data) ? response.data : [];
 }
 
-// POST: Crear Pago (Pagar Reserva)
+// ============================================================
+// 🟢 POST: Crear Pago (Transacción y Facturación)
+// WebMethod C#: PagarReserva
+// ============================================================
 export async function createPago(body) {
-  try {
-    const response = await makeRequest(HttpMethod.POST, '/pagos', body);
+    const response = await makeSoapRequest(
+        PAGOS_SERVICE,
+        'PagarReserva', 
+        { req: body }, // El WebMethod C# espera un parámetro llamado 'req'
+        PAGOS_NAMESPACE
+    );
     
     if (!response.success) {
-        // Lanzamos el mensaje exacto que manda el backend (ej: "Sin fondos")
+        // Lanzamos el mensaje exacto del backend (ej: "Sin fondos")
         throw new Error(response.error || "Error al procesar el pago");
     }
-    return response.data;
-  } catch (error) {
-    throw error;
-  }
+    // El WS devuelve un objeto de respuesta (PagoRespuestaSoapDto)
+    return response.data; 
 }
 
-// PUT: Actualizar
+// ============================================================
+// 🟠 PUT: Actualizar Pago
+// WebMethod C#: ActualizarPago
+// ============================================================
 export async function updatePago(id, body) {
-  try {
-    const response = await makeRequest(HttpMethod.PUT, `/pagos/${id}`, body);
-    if (!response.success) return null;
-    return response.data;
-  } catch (error) {
-    throw error;
-  }
+    const response = await makeSoapRequest(
+        PAGOS_SERVICE,
+        'ActualizarPago',
+        { 
+            idPago: id, 
+            pago: body 
+        },
+        PAGOS_NAMESPACE
+    );
+    if (!response.success) throw new Error(response.error);
+    // El WS devuelve un string de éxito
+    return response.data.toLowerCase().includes('actualizado'); 
 }
 
-// DELETE: Eliminar
+// ============================================================
+// 🔴 DELETE: Eliminar Pago
+// WebMethod C#: EliminarPago
+// ============================================================
 export async function deletePago(id) {
-  try {
-    const response = await makeRequest(HttpMethod.DELETE, `/pagos/${id}`);
-    return response.success;
-  } catch (error) {
-    throw error;
-  }
+    const response = await makeSoapRequest(
+        PAGOS_SERVICE,
+        'EliminarPago',
+        { idPago: id },
+        PAGOS_NAMESPACE
+    );
+    if (!response.success) throw new Error(response.error);
+    // El WS devuelve un string de éxito
+    return response.data.toLowerCase().includes('eliminado');
 }
