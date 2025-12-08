@@ -14,14 +14,30 @@ const LoginPage = () => {
   const [api, contextHolder] = notification.useNotification();
 
   // Función helper para extraer mensajes de error
-  const getErrorMessage = (error) => {
-    let msg = 'Error al iniciar sesión.';
-    if (typeof error === 'string') msg = error;
-    else if (error?.message) msg = error.message;
-    if (error?.data?.Message) msg = error.data.Message;
-    if (error?.ExceptionMessage) msg = error.ExceptionMessage;
-    return msg;
-  };
+// En LoginPage.jsx
+const getErrorMessage = (error) => {
+    let rawMsg = 'Error al iniciar sesión.';
+    
+    // 1. Obtener el mensaje completo
+    if (typeof error === 'string') rawMsg = error;
+    else if (error?.message) rawMsg = error.message;
+    else if (error?.data?.Message) rawMsg = error.data.Message;
+    else if (error?.ExceptionMessage) rawMsg = error.ExceptionMessage;
+
+    // 2. Limpiar la ruta del servidor (filtra la línea fea)
+    // Buscamos el texto antes del primer salto de línea o 'en C:\'
+    let cleanedMsg = rawMsg.split('en C:\\')[0].trim();
+    cleanedMsg = cleanedMsg.split('\n')[0].trim(); 
+    
+    // 3. Quitar el prefijo de error SOAP si aún existe
+    if (cleanedMsg.includes('System.Web.Services.Protocols.SoapException:')) {
+        cleanedMsg = cleanedMsg.replace('System.Web.Services.Protocols.SoapException:', '').trim();
+    }
+    
+    // 4. Si el mensaje final está vacío, usamos el predeterminado
+    return cleanedMsg || 'Error de autenticación desconocido.';
+};
+
 
   const handleLogin = async (email, password, rememberMe) => {
     setLoading(true);

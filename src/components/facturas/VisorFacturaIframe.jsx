@@ -140,71 +140,91 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: '100vh',
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    background: '#ffffff',          // FONDO BLANCO
+    padding: '20px'
   },
+
   loading: {
     textAlign: 'center',
-    color: 'white',
+    color: '#444',
+    fontFamily: 'Poppins, sans-serif'
   },
+
   spinner: {
-    border: '4px solid rgba(255,255,255,0.3)',
-    borderTop: '4px solid white',
+    width: '55px',
+    height: '55px',
     borderRadius: '50%',
-    width: '50px',
-    height: '50px',
-    animation: 'spin 1s linear infinite', 
-    margin: '0 auto 20px',
+    background: 'conic-gradient(#d1d5db, #9ca3af, #6b7280, #d1d5db)',  // Grises suaves
+    mask: 'radial-gradient(circle, transparent 40%, black 41%)',
+    animation: 'spin 1s linear infinite',
+    margin: '0 auto 20px'
   },
+
   error: {
-    background: 'white',
-    padding: '40px',
-    borderRadius: '15px',
+    background: '#ffffff',
+    padding: '40px 35px',
+    borderRadius: '16px',
     textAlign: 'center',
-    maxWidth: '500px',
-    boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+    maxWidth: '460px',
+    fontFamily: 'Poppins, sans-serif',
+    border: '1px solid #e5e7eb',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.08)'
   },
+
   errorIcon: {
-    fontSize: '80px',
-    marginBottom: '20px',
+    fontSize: '70px',
+    marginBottom: '10px',
+    color: '#ef4444'  // rojo elegante
   },
+
   button: {
-    marginTop: '30px',
-    padding: '12px 30px',
-    background: '#667eea',
+    marginTop: '25px',
+    padding: '12px 28px',
+    background: '#4b5563', // gris oscuro elegante
     color: 'white',
     border: 'none',
-    borderRadius: '5px',
-    fontWeight: 'bold',
+    borderRadius: '8px',
+    fontWeight: '600',
     cursor: 'pointer',
-    fontSize: '16px',
+    fontSize: '15px',
+    fontFamily: 'Poppins, sans-serif',
+    transition: '0.2s',
   },
+
   iframeContainer: {
     width: '100%',
     height: '100vh',
-    margin: 0,
-    padding: 0,
-    position: 'relative',
+    padding: '20px',
+    background: '#ffffff'   // FONDO BLANCO
   },
+
   iframe: {
     width: '100%',
     height: '100%',
-    border: 'none',
+    borderRadius: '12px',
+    border: '1px solid #d1d5db',
+    boxShadow: '0 8px 25px rgba(0,0,0,0.08)',
+    background: '#ffffff'
   },
+
   pdfHint: {
     position: 'absolute',
-    bottom: '20px',
+    bottom: '25px',
     left: '50%',
     transform: 'translateX(-50%)',
-    background: 'rgba(0,0,0,0.8)',
+    background: 'rgba(60, 60, 60, 0.85)',
     color: 'white',
-    padding: '10px 20px',
-    borderRadius: '5px',
+    padding: '12px 22px',
+    borderRadius: '10px',
     fontSize: '14px',
-    zIndex: 1000,
+    fontFamily: 'Poppins, sans-serif',
+    boxShadow: '0 8px 22px rgba(0,0,0,0.12)'
   },
+
   link: {
-    color: '#4fc3f7',
+    color: '#d1e8ff',
     textDecoration: 'underline',
+    fontWeight: '600'
   }
 };
 
