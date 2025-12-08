@@ -149,7 +149,7 @@ export async function deleteUsuario(id) {
     const response = await makeSoapRequest(
         USERS_SERVICE,
         'EliminarUsuario',
-        { id: id },
+        { idUsuario: id },
         USERS_NAMESPACE
     );
     
