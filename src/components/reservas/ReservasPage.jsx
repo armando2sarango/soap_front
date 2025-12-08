@@ -187,7 +187,21 @@ const ReservasPage = () => {
           return false;
       }
   };
-
+const abrirFacturaHTML = (idFactura) => {
+  const ventana = window.open('', '_blank');
+  ventana.document.write('<html><body><p>Cargando factura...</p></body></html>');
+  
+  fetch(`/factura/ver?id=${idFactura}`)
+    .then(res => res.text())
+    .then(html => {
+      ventana.document.open();
+      ventana.document.write(html);
+      ventana.document.close();
+    })
+    .catch(err => {
+      ventana.document.write('<p>Error al cargar la factura</p>');
+    });
+};
   const handleCambiarEstado = async (id, estado, registro) => {
       try {
           await dispatch(updateEstadoReservaThunk({id, estado})).unwrap();
@@ -251,18 +265,18 @@ const ReservasPage = () => {
         { title: 'Fecha', dataIndex: 'FechaEmision', render: f => dayjs(f).format('DD/MM/YYYY HH:mm') },
         { title: 'Monto', dataIndex: 'ValorTotal', render: v => `$${parseFloat(v).toFixed(2)}` },
         { 
-            title: 'Factura', 
-            dataIndex: 'IdFactura', 
-            render: (idFactura) => (
-                <Button 
-                    type="primary" 
-                    icon={<FilePdfOutlined />}
-                    onClick={() => window.open(`/factura/ver?id=${idFactura}`, '_blank')}
-                >
-                    Ver Factura
-                </Button>
-            )
-        }
+  title: 'Factura', 
+  dataIndex: 'IdFactura', 
+  render: (idFactura) => (
+    <Button 
+      type="primary" 
+      icon={<FilePdfOutlined />}
+      onClick={() => window.open(`/factura/ver?id=${idFactura}`, '_blank')}
+    >
+      Ver Factura
+    </Button>
+  )
+}
     ]}
 />
 
