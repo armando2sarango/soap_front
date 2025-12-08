@@ -268,7 +268,6 @@ const handleSubmit = async () => {
                 <Select placeholder="Estado" allowClear>
                     <Option value="Disponible">Disponible</Option>
                     <Option value="Rentado">Rentado</Option>
-                    <Option value="No Disponible">No Disponible</Option>
                 </Select>
             </Form.Item>
 
@@ -527,7 +526,6 @@ const handleSubmit = async () => {
               <Form.Item name="Estado" label="Estado" rules={[{ required: true }]}>
                 <Select placeholder="Estado del vehículo">
                   <Option value="Disponible">Disponible</Option>
-                  <Option value="No Disponible">No Disponible</Option>
                   <Option value="En Mantenimiento">En Mantenimiento</Option>
                   <Option value="Rentado">Rentado</Option>
                 </Select>
