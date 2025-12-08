@@ -106,20 +106,20 @@ const FacturasView = ({
       render: (valor) => `$${parseFloat(valor).toFixed(2)}`
     },
     {
-      title: "PDF",
-      dataIndex: "UriFactura",
-      render: (uri) => uri ? (
-        <Button 
-          type="link" 
-          icon={<FilePdfOutlined />}
-          href={uri} 
-          target="_blank" 
-          rel="noopener noreferrer"
-        >
-          Ver PDF
-        </Button>
-      ) : "Generando..."
-    },
+  title: "Factura",
+  dataIndex: "IdFactura",
+  render: (idFactura, record) => record.UriFactura ? (
+    <Button 
+      type="primary" 
+      icon={<FilePdfOutlined />}
+      onClick={() => window.open(`/factura/ver?id=${idFactura}`, '_blank')}
+    >
+      Ver Factura
+    </Button>
+  ) : (
+    <span style={{ color: '#999' }}>Generando...</span>
+  )
+},
     {
       title: "Acciones",
       width: 150,

@@ -243,16 +243,29 @@ const ReservasPage = () => {
         width={700}
       >
         <Table
-            dataSource={listaFacturas || []}
-            rowKey="IdFactura"
-            pagination={false}
-            locale={{ emptyText: <Empty description="No hay facturas." /> }}
-            columns={[
-                { title: 'Fecha', dataIndex: 'FechaEmision', render: f => dayjs(f).format('DD/MM/YYYY HH:mm') },
-                { title: 'Monto', dataIndex: 'ValorTotal', render: v => `$${parseFloat(v).toFixed(2)}` },
-                { title: 'PDF', dataIndex: 'UriFactura', render: u => u ? <Button type="link" href={u} target="_blank" icon={<FilePdfOutlined />}>Descargar</Button> : 'N/A' }
-            ]}
-        />
+    dataSource={listaFacturas || []}
+    rowKey="IdFactura"
+    pagination={false}
+    locale={{ emptyText: <Empty description="No hay facturas." /> }}
+    columns={[
+        { title: 'Fecha', dataIndex: 'FechaEmision', render: f => dayjs(f).format('DD/MM/YYYY HH:mm') },
+        { title: 'Monto', dataIndex: 'ValorTotal', render: v => `$${parseFloat(v).toFixed(2)}` },
+        { 
+            title: 'Factura', 
+            dataIndex: 'IdFactura', 
+            render: (idFactura) => (
+                <Button 
+                    type="primary" 
+                    icon={<FilePdfOutlined />}
+                    onClick={() => window.open(`/factura/ver?id=${idFactura}`, '_blank')}
+                >
+                    Ver Factura
+                </Button>
+            )
+        }
+    ]}
+/>
+
       </Modal>
 
       <Modal
