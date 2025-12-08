@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'; 
 import { useDispatch, useSelector } from 'react-redux';
-import { message, notification, Modal, Button, Table, Tag, Empty, Typography, Form, Input, Row, Col } from 'antd'; 
+import { notification, Modal, Button, Table, Tag, Empty, Typography, Form, Input, Row, Col } from 'antd'; 
 import { FilePdfOutlined, CreditCardOutlined } from '@ant-design/icons';
 import ReservasView from './ReservasView'; 
 import { fetchReservas, fetchReservasIdUsuario, deleteReservaThunk, updateEstadoReservaThunk, createReservaThunk } from '../../store/reservas/thunks';
@@ -19,7 +19,9 @@ const ReservasPage = () => {
   const vehiculosState = useSelector((state) => state.vehiculos || {});
   const vehiculos = vehiculosState.items || vehiculosState.vehiculos || [];
 
+  // ✅ Usar notification en lugar de message
   const [api, contextHolder] = notification.useNotification();
+  
   const esAdministrador = isAdmin();
   const idUsuarioSesion = getUserId();
   const [listaFacturas, setListaFacturas] = useState(null);
@@ -45,6 +47,16 @@ const ReservasPage = () => {
       dispatch(fetchReservasIdUsuario(idUsuarioSesion));
     }
   };
+
+  const getErrorMessage = (error) => {
+    let msg = 'Error desconocido.';
+    if (typeof error === 'string') msg = error;
+    else if (error?.message) msg = error.message;
+    if (error?.data?.Message) msg = error.data.Message;
+    if (error?.ExceptionMessage) msg = error.ExceptionMessage;
+    return msg;
+  };
+
   const abrirModalPago = (reserva) => {
     setReservaAPagar(reserva);
     formPago.resetFields();
@@ -62,17 +74,19 @@ const ReservasPage = () => {
 
         api.info({ 
             message: 'Procesando Pago...', 
-            description: 'Conectando con el banco...', 
-            key: 'pago_proc', duration: 0 
+            description: 'Conectando con el banco y validando datos...', 
+            placement: 'topRight',
+            key: 'pago_proc', 
+            duration: 0 
         });
 
-        
         const payloadPago = {
             IdReserva: reservaAPagar.IdReserva,
             CuentaCliente: values.cuentaUsuario
         };
 
         await dispatch(createPagoThunk(payloadPago)).unwrap();
+        
         try {
             const vehiculoCompleto = await dispatch(fetchVehiculoById(reservaAPagar.IdVehiculo)).unwrap();
             if (vehiculoCompleto) {
@@ -87,37 +101,52 @@ const ReservasPage = () => {
 
         api.success({ 
             message: '¡Pago Exitoso!', 
-            description: 'Tu reserva ha sido confirmada y la factura generada.',
-            key: 'pago_proc', duration: 5 
+            description: 'Tu reserva ha sido confirmada y la factura generada correctamente.',
+            placement: 'topRight',
+            key: 'pago_proc', 
+            duration: 5 
         });
 
         setModalPagoVisible(false);
         setReservaAPagar(null);
-        cargarDatos(); // Refrescar tabla
+        cargarDatos();
 
     } catch (error) {
-        let msg = error.message || 'Error al procesar el pago';
-        if (error.data && error.data.Message) msg = error.data.Message;
-        else if (typeof error === 'string') msg = error;
-
         api.error({ 
             message: 'Pago Fallido', 
-            description: msg, 
-            key: 'pago_proc', duration: 8 
+            description: getErrorMessage(error), 
+            placement: 'topRight',
+            key: 'pago_proc', 
+            duration: 8 
         });
     } finally {
         setProcesandoPago(false);
     }
   };
+
   const handleEliminar = async (id) => {
-    try { await dispatch(deleteReservaThunk(id)).unwrap(); message.success("Cancelada"); cargarDatos(); } 
-    catch { message.error("Error al cancelar"); }
+    try { 
+      await dispatch(deleteReservaThunk(id)).unwrap(); 
+      api.success({
+        message: 'Reserva Cancelada',
+        description: 'La reserva ha sido cancelada exitosamente.',
+        placement: 'topRight',
+        duration: 3,
+      });
+      cargarDatos(); 
+    } catch (error) { 
+      api.error({
+        message: 'Error al Cancelar',
+        description: getErrorMessage(error),
+        placement: 'topRight',
+        duration: 4,
+      });
+    }
   };
 
-const handleVerFacturas = async (idReserva, idUsuarioParam) => {
+  const handleVerFacturas = async (idReserva, idUsuarioParam) => {
     try {
         const idBusqueda = esAdministrador ? (idUsuarioParam || idUsuarioSesion) : idUsuarioSesion;
-
         const resp = await dispatch(fetchFacturasByUsuarioThunk(idBusqueda)).unwrap();
 
         const filtradas = Array.isArray(resp) 
@@ -127,31 +156,65 @@ const handleVerFacturas = async (idReserva, idUsuarioParam) => {
         setListaFacturas(filtradas);
         setModalFacturasVisible(true);
     } catch (error) {
-        message.error('Error al cargar facturas');
+        api.error({
+          message: 'Error al Cargar Facturas',
+          description: getErrorMessage(error),
+          placement: 'topRight',
+          duration: 4,
+        });
         console.error(error);
     }
-}
+  };
+
   const handleCrearReservaAdmin = async (dto) => {
       try {
           await dispatch(createReservaThunk(dto)).unwrap();
-          message.success("Reserva creada (Pendiente)");
+          api.success({
+            message: 'Reserva Creada',
+            description: 'La reserva ha sido creada exitosamente (Estado: Pendiente).',
+            placement: 'topRight',
+            duration: 3,
+          });
           cargarDatos();
           return true;
-      } catch(e) {
-          message.error(e.message || "Error al crear");
+      } catch(error) {
+          api.error({
+            message: 'Error al Crear Reserva',
+            description: getErrorMessage(error),
+            placement: 'topRight',
+            duration: 4,
+          });
           return false;
       }
   };
+
   const handleCambiarEstado = async (id, estado, registro) => {
       try {
           await dispatch(updateEstadoReservaThunk({id, estado})).unwrap();
+          
           if(estado === 'Finalizada' || estado === 'Rechazada' || estado === 'Cancelada') {
               const v = await dispatch(fetchVehiculoById(registro.IdVehiculo)).unwrap();
               if(v) await dispatch(updateVehiculoThunk({id: v.IdVehiculo, body: {...v, Estado: 'Disponible'}})).unwrap();
           }
+          
+          api.success({
+            message: 'Estado Actualizado',
+            description: `El estado de la reserva ha sido cambiado a: ${estado}`,
+            placement: 'topRight',
+            duration: 3,
+          });
+          
           cargarDatos();
           return true;
-      } catch { return false; }
+      } catch (error) { 
+          api.error({
+            message: 'Error al Cambiar Estado',
+            description: getErrorMessage(error),
+            placement: 'topRight',
+            duration: 4,
+          });
+          return false; 
+      }
   };
 
   return (
@@ -171,6 +234,7 @@ const handleVerFacturas = async (idReserva, idUsuarioParam) => {
         usuarios={usuarios}
         vehiculos={vehiculos}
       />
+
       <Modal
         title="Documentos de la Reserva"
         open={modalFacturasVisible}
@@ -190,6 +254,7 @@ const handleVerFacturas = async (idReserva, idUsuarioParam) => {
             ]}
         />
       </Modal>
+
       <Modal
         title={
           <div style={{ fontSize: '18px', fontWeight: 'bold' }}>
