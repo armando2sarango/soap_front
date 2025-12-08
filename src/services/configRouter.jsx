@@ -12,6 +12,7 @@ import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
 import CarritoPage from '../components/Carrito/carritoPage.jsx';
 import ReservasPage from '../components/reservas/ReservasPage.jsx'
+import FacturaTestPage from '../components/facturas/FacturaTestPage.jsx';
 
 import { isAuthenticated } from '../services/auth.jsx'; 
 const MainLayout = ({ children }) => {
@@ -65,6 +66,15 @@ const ConfigRouter = () => {
             </PublicRoute>
           } 
         />
+          <Route 
+    path="/facturastest" 
+    element={
+        <MainLayout>
+            <FacturaTestPage />
+        </MainLayout>
+    } 
+/>
+        
 
         {/* --- RUTAS PROTEGIDAS (Requieren Login) --- */}
         <Route

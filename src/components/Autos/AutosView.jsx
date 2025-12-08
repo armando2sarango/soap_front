@@ -73,11 +73,11 @@ const AutosView = ({
         form.resetFields();
         form.setFieldsValue({
           Anio: new Date().getFullYear(),
-          IdCategoria: 1,
-          IdTransmision: 1,
-          Capacidad: 5,
+          IdCategoria: "",
+          IdTransmision: "",
+          Capacidad: "",
           Estado: 'Disponible',
-          IdSucursal: 1,
+          IdSucursal: "",
           PorcentajeDescuento: 0
         });
       }
@@ -139,7 +139,7 @@ const handleSubmit = async () => {
       PrecioDia: cleanValue(values.PrecioDia, 'float') || 0,
       PrecioNormal: cleanValue(values.PrecioNormal, 'float') || 0,
       PrecioActual: cleanValue(values.PrecioActual, 'float') || cleanValue(values.PrecioDia, 'float') || 0,
-      Matricula: cleanValue(values.Matricula) || null, // ← Cambio crítico: null en lugar de ''
+      Matricula: cleanValue(values.Matricula) || null, 
       IdPromocion: cleanValue(values.IdPromocion, 'int'),
       PorcentajeDescuento: cleanValue(values.PorcentajeDescuento, 'float') || 0,
       Estado: cleanValue(values.Estado) || 'Disponible',
@@ -514,17 +514,7 @@ const handleSubmit = async () => {
               <Form.Item name="PrecioDia" label="Precio por día" rules={[{ required: true }]}>
                 <InputNumber placeholder="50.00" min={0} step={0.01} precision={2} style={{ width: '100%' }} prefix="$" />
               </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item name="PrecioNormal" label="Precio Normal">
-                <InputNumber placeholder="60.00" min={0} step={0.01} precision={2} style={{ width: '100%' }} prefix="$" />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item name="PrecioActual" label="Precio Actual">
-                <InputNumber placeholder="50.00" min={0} step={0.01} precision={2} style={{ width: '100%' }} prefix="$" />
-              </Form.Item>
-            </Col>
+            </Col>   
           </Row>
 
           <Row gutter={16}>

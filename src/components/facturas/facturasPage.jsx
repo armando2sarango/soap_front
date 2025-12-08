@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { notification } from 'antd';
 import FacturasView from './facturasView';
 import { 
-  fetchfacturas, 
+  fetchFacturas, 
   createFacturaThunk, 
   updateFacturaThunk 
 } from '../../store/facturas/thunks';
@@ -22,7 +22,7 @@ const FacturasPage = () => {
   const esAdmin = isAdmin();
 
   useEffect(() => {
-    dispatch(fetchfacturas());
+    dispatch(fetchFacturas());
     if (esAdmin) {
       dispatch(fetchUsuarios()); // Cargar usuarios para el select
       dispatch(fetchReservas());  // Cargar reservas para el select
@@ -43,7 +43,7 @@ const FacturasPage = () => {
         message: '✅ Factura creada', 
       });
       
-      dispatch(fetchfacturas());
+      dispatch(fetchFacturas());
       return true;
     } catch (err) {
       console.error(err);
@@ -55,29 +55,29 @@ const FacturasPage = () => {
     }
   };
 
-  const handleEditar = async (factura) => {
-    try {
-      await dispatch(updateFacturaThunk({
-        idFactura: factura.IdFactura,
-        body: factura
-      })).unwrap();
-      
-      api.success({ 
-        message: '✅ Factura actualizada', 
-        description: 'Los cambios se guardaron correctamente' 
-      });
-      
-      dispatch(fetchfacturas());
-      return true;
-    } catch (err) {
-      console.error(err);
-      api.error({ 
-        message: '❌ Error al actualizar', 
-        description: err.message || 'No se pudo actualizar la factura' 
-      });
-      return false;
-    }
-  };
+const handleEditar = async (factura) => {
+  try {
+    await dispatch(updateFacturaThunk({
+      id: factura.IdFactura,   // 👈 ahora sí coincide
+      body: factura
+    })).unwrap();
+
+    api.success({ 
+      message: '✅ Factura actualizada',
+      description: 'Los cambios se guardaron correctamente' 
+    });
+
+    dispatch(fetchFacturas());
+    return true;
+  } catch (err) {
+    console.error(err);
+    api.error({ 
+      message: '❌ Error al actualizar', 
+      description: err.message || 'No se pudo actualizar la factura' 
+    });
+    return false;
+  }
+};
 
   return (
     <>

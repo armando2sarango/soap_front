@@ -65,7 +65,22 @@ export const getCurrentUser = () => {
 
 export const getUserId = () => {
     const authData = getAuth();
-    return authData?.userId || null;
+    const userId = authData?.userId || null;
+    
+    // ✅ Agregar log para debug
+    console.log('🔑 getUserId():', {
+        authData,
+        userId,
+        tipo: typeof userId,
+        esNumero: !isNaN(userId)
+    });
+    
+    // ✅ Asegurar que sea número
+    if (userId && !isNaN(userId)) {
+        return parseInt(userId, 10);
+    }
+    
+    return null;
 };
 
 export const setCarritoId = (id) => {

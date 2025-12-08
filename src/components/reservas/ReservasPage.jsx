@@ -118,16 +118,24 @@ const ReservasPage = () => {
     catch { message.error("Error al cancelar"); }
   };
 
-  const handleVerFacturas = async (idReserva, idUsuario) => {
-    setListaFacturas(null); setModalFacturasVisible(true);
+const handleVerFacturas = async (idReserva, idUsuarioParam) => {
     try {
-      const idBusqueda = esAdministrador ? idUsuario : idUsuarioSesion;
-      const resp = await dispatch(fetchFacturasByUsuarioThunk(idBusqueda)).unwrap();
-      const todos = resp.data || resp || [];
-      setListaFacturas(todos.filter(f => f.IdReserva === idReserva));
-    } catch { setListaFacturas([]); }
-  };
-  
+        const idBusqueda = esAdministrador ? (idUsuarioParam || idUsuarioSesion) : idUsuarioSesion;
+
+        const resp = await dispatch(fetchFacturasByUsuarioThunk(idBusqueda)).unwrap();
+
+        const filtradas = Array.isArray(resp) 
+            ? resp.filter(f => f.IdReserva === idReserva) 
+            : [];
+
+        setListaFacturas(filtradas);
+        setModalFacturasVisible(true);
+    } catch (error) {
+        message.error('Error al cargar facturas');
+        console.error(error);
+    }
+}
+
   // Función para crear reserva desde el Admin (sin pago inmediato)
   const handleCrearReservaAdmin = async (dto) => {
       try {

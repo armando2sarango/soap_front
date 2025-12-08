@@ -1,7 +1,7 @@
 // src/api/usuarios/restCalls.js
 import { makeSoapRequest } from '../../services/soapClient';
 
-const USERS_NAMESPACE = "http://tempuri.org"; // Sin barra al final
+const USERS_NAMESPACE = "http://rentaautos.com/"; // Sin barra al final
 const USERS_SERVICE = process.env.REACT_APP_WS_USUARIOS; 
 
 // ============================================================
@@ -109,14 +109,30 @@ export async function createUsuario(userData) {
 // ============================================================
 // 🟠 PUT - Actualizar Usuario
 // ============================================================
+// src/api/usuarios/restCalls.js
 export async function updateUsuario(id, userData) {
+    // Mapeamos el DTO del front a los parámetros planos del WebMethod
+    const body = {
+        idUsuario: id, // 👈 nombre EXACTO del parámetro del WebMethod
+
+        nombre: userData.Nombre || userData.nombre || '',
+        apellido: userData.Apellido || userData.apellido || '',
+        email: userData.Email || userData.email || '',
+        contrasena: userData.Contrasena || userData.contrasena || userData.password || '',
+        direccion: userData.Direccion || userData.direccion || '',
+        pais: userData.Pais || userData.pais || '',
+        edad: userData.Edad || userData.edad || 0,
+        tipoIdentificacion: userData.TipoIdentificacion || userData.tipoIdentificacion || '',
+        identificacion: userData.Identificacion || userData.identificacion || '',
+        rol: userData.Rol || userData.rol || 'Cliente'
+    };
+
+    console.log('📤 Body ActualizarUsuario:', body);
+
     const response = await makeSoapRequest(
         USERS_SERVICE,
         'ActualizarUsuario',
-        { 
-            id: id,
-            dto: userData
-        },
+        body,
         USERS_NAMESPACE
     );
     

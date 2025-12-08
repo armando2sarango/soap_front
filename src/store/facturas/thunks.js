@@ -1,60 +1,99 @@
-// store/facturas/thunks.js
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import * as FacturaAPI from './restCalls';
+import { 
+  getfacturas, 
+  getFacturasByUsuario, 
+  getFacturaById,
+  createFactura, 
+  updateFactura, 
+  deleteFactura 
+} from './restCalls';
 
-// Obtener todos los vehículos
-export const fetchfacturas = createAsyncThunk(
+// ============================================================
+// 🔵 FETCH ALL - Listar todas las facturas (Admin)
+// ============================================================
+export const fetchFacturas = createAsyncThunk(
   'facturas/fetchAll',
-  async () => {
-    const data = await FacturaAPI.getfacturas();
-    return data;
-  }
-);
-export const fetchFacturasByUsuarioThunk = createAsyncThunk(
-  'facturas/fetchByUsuario',
-  async (idUsuario, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      const data = await FacturaAPI.getFacturasByUsuario(idUsuario);
-      return data;
+      const response = await getfacturas();
+      return response;
     } catch (error) {
-      return rejectWithValue(error.message || 'Error al cargar facturas del usuario');
+      return rejectWithValue(error.message);
     }
   }
 );
-// Obtener vehículo por ID
-export const fetchFacturaById = createAsyncThunk(
+
+// ============================================================
+// 🟣 FETCH BY USER - Listar facturas por usuario ⚠️ ESTE ES EL QUE FALLA
+// ============================================================
+export const fetchFacturasByUsuarioThunk = createAsyncThunk(
+    'facturas/fetchByUsuario',
+    async (idUsuario, { rejectWithValue }) => {
+        try {
+            const data = await getFacturasByUsuario(idUsuario);
+            return data;
+        } catch (err) {
+            return rejectWithValue(err.message || 'Error al obtener facturas por usuario');
+        }
+    }
+);
+
+// ============================================================
+// 🔍 FETCH BY ID - Obtener factura específica
+// ============================================================
+export const fetchFacturaByIdThunk = createAsyncThunk(
   'facturas/fetchById',
-  async (idFactura) => {
-    const data = await FacturaAPI.getFacturaById(idFactura);
-    return data;
+  async (id, { rejectWithValue }) => {
+    try {
+      const response = await getFacturaById(id);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
   }
 );
 
-// Crear vehículo
+// ============================================================
+// 🟢 CREATE - Crear nueva factura
+// ============================================================
 export const createFacturaThunk = createAsyncThunk(
   'facturas/create',
-  async (body) => {
-    const data = await FacturaAPI.createFactura(body);
-    return data;
+  async (body, { rejectWithValue }) => {
+    try {
+      const response = await createFactura(body);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
   }
 );
 
-// Actualizar vehículo
+// ============================================================
+// 🔧 UPDATE - Actualizar factura
+// ============================================================
 export const updateFacturaThunk = createAsyncThunk(
   'facturas/update',
-  async ({ idFactura, body }) => {
-    const data = await FacturaAPI.updateFactura(idFactura, body);
-    return data;
+  async ({ id, body }, { rejectWithValue }) => {
+    try {
+      const response = await updateFactura(id, body);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
   }
 );
 
-// Eliminar vehículo
+// ============================================================
+// 🔴 DELETE - Eliminar factura
+// ============================================================
 export const deleteFacturaThunk = createAsyncThunk(
   'facturas/delete',
-  async (idFactura) => {
-    const success = await FacturaAPI.deleteFactura(idFactura);
-    return { idFactura, success };
+  async (id, { rejectWithValue }) => {
+    try {
+      const success = await deleteFactura(id);
+      return { success, idFactura: id };
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
   }
 );
-
-

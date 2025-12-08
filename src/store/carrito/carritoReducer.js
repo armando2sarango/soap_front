@@ -1,10 +1,15 @@
+// src/store/carrito/slice.js
+
 import { createSlice } from '@reduxjs/toolkit';
 import {
   fetchCarritos, createCarritoThunk, deleteCarritoThunk
 } from './thunks';
 
 const initialState = {
-  items: [],
+  items: [],          // Items del carrito
+  carritoId: null,    // IdCarrito actual
+  usuarioId: null,    // Dueño del carrito
+  fechaCreacion: null,
   loading: false,
   error: null
 };
@@ -26,8 +31,14 @@ const carritosSlice = createSlice({
       })
       .addCase(fetchCarritos.fulfilled, (state, action) => {
         state.loading = false;
-        // Aseguramos que sea un array
-        state.items = Array.isArray(action.payload) ? action.payload : [];
+        state.error = null;
+
+        const carrito = action.payload || {};
+
+        state.carritoId = carrito.IdCarrito || null;
+        state.usuarioId = carrito.IdUsuario || null;
+        state.fechaCreacion = carrito.FechaCreacion || null;
+        state.items = Array.isArray(carrito.Items) ? carrito.Items : [];
       })
       .addCase(fetchCarritos.rejected, (state, action) => {
         state.loading = false;
@@ -40,17 +51,13 @@ const carritosSlice = createSlice({
       })
       .addCase(createCarritoThunk.fulfilled, (state, action) => {
         state.loading = false;
-        // OPCIONAL: Si la API devuelve el item agregado, lo metemos al estado visualmente
-        if (action.payload) {
-             state.items.push(action.payload);
-        }
+        const p = action.payload || {};
+        state.carritoId = p.idCarrito || p.IdCarrito || state.carritoId;
       })
       .addCase(createCarritoThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || 'Error al agregar al carrito';
       })
-      
-      
       
       // --- DELETE ---
       .addCase(deleteCarritoThunk.pending, (state) => {
@@ -58,15 +65,13 @@ const carritosSlice = createSlice({
       })
       .addCase(deleteCarritoThunk.fulfilled, (state, action) => {
         state.loading = false;
-        // CORREGIDO: 
-        // 1. Usamos action.payload (que ahora es solo el ID)
-        // 2. IMPORTANTE: Cambia 'item.id' por el nombre real de la propiedad ID en tu base de datos (ej: idItem, idDetalle)
-        state.items = state.items.filter(item => item.id !== action.payload);
+        const deletedId = action.payload;
+        state.items = state.items.filter(item => item.IdItem !== deletedId && item.id !== deletedId);
       })
       .addCase(deleteCarritoThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || 'Error al eliminar del carrito';
-      })
+      });
   }
 });
 

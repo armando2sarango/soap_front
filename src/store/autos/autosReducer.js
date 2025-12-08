@@ -4,13 +4,14 @@ import {
   fetchVehiculos,
   createVehiculoThunk,
   updateVehiculoThunk,
-  deleteVehiculoThunk,buscarVehiculosThunk
+  deleteVehiculoThunk,buscarVehiculosThunk,fetchVehiculoById
 } from './thunks';
 
 const initialState = {
   items: [],
   loading: false,
-  error: null
+  error: null,
+  selectedItem: null
 };
 
 const autosSlice = createSlice({
@@ -60,6 +61,21 @@ const autosSlice = createSlice({
         state.loading = false;
         state.error = action.payload || 'Error al actualizar';
       })
+      .addCase(fetchVehiculoById.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+        state.selectedItem = null; // Limpiar antes de la carga
+      })
+      .addCase(fetchVehiculoById.fulfilled, (state, action) => {
+        state.loading = false;
+        // 👈 ASIGNAR al nuevo campo
+        state.selectedItem = action.payload; 
+      })
+      .addCase(fetchVehiculoById.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Error al obtener detalle de vehículo';
+        state.selectedItem = null;
+      })
       
       // Delete
       .addCase(deleteVehiculoThunk.pending, (state) => {
@@ -86,7 +102,9 @@ const autosSlice = createSlice({
     .addCase(buscarVehiculosThunk.rejected, (state, action) => {
       state.loading = false;
       state.error = action.error.message || 'Error al buscar vehículos';
+      
     });
+    
   }
 });
 

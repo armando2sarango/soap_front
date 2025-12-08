@@ -1,18 +1,17 @@
+// src/store/carrito/thunks.js
+
 import { createAsyncThunk } from '@reduxjs/toolkit';
-// ✅ CORRECCIÓN: Los nombres de las funciones exportadas en restCalls son 'getCarritos', 'createCarrito', y 'deleteCarrito'
 import * as carritoAPI from './restCalls'; 
 
 // ============================================================
-// 🔵 Traer carrito (Listar Items)
-// Antes buscaba 'getcarrito', ahora usa 'getCarritos'
+// 🔵 Traer carrito (detalle por IdCarrito)
 // ============================================================
 export const fetchCarritos = createAsyncThunk(
   'carrito/fetchAll',
   async (idCarrito, { rejectWithValue }) => {
     try {
-      // Usamos getCarritos, que trae la lista de ítems de un ID de carrito
       const data = await carritoAPI.getCarritos(idCarrito); 
-      return data;
+      return data; // objeto: { IdCarrito, IdUsuario, FechaCreacion, Items, ... }
     } catch (error) {
       return rejectWithValue(error.message || 'Error al cargar el carrito');
     }
@@ -20,15 +19,14 @@ export const fetchCarritos = createAsyncThunk(
 );
 
 // ============================================================
-// 🟢 Crear Item (Agregar Vehículo)
-// Antes buscaba 'createCarrito', usa 'createCarrito'
+// 🟢 Crear Item (Agregar Vehículo al carrito)
 // ============================================================
 export const createCarritoThunk = createAsyncThunk(
   'carrito/create',
   async (body, { rejectWithValue }) => {
     try {
       const data = await carritoAPI.createCarrito(body);
-      return data;
+      return data; // { mensaje, idCarrito }
     } catch (error) {
       return rejectWithValue(error.message || 'Error al agregar vehículo');
     }
@@ -36,30 +34,19 @@ export const createCarritoThunk = createAsyncThunk(
 );
 
 // ============================================================
-// 🔴 Eliminar Item
-// Antes buscaba 'deleteCarrito', usa 'deleteCarrito'
+// 🔴 Eliminar Item del carrito
 // ============================================================
 export const deleteCarritoThunk = createAsyncThunk(
   'carrito/delete',
   async (id, { rejectWithValue }) => {
     try {
       const success = await carritoAPI.deleteCarrito(id);
-      return { id, success }; 
+      if (!success) {
+        throw new Error('No se pudo eliminar el item del carrito.');
+      }
+      return id; // devolvemos SOLO el ID eliminado
     } catch (error) {
       return rejectWithValue(error.message || 'Error al eliminar vehículo');
     }
   }
 );
-
-// ❌ Eliminamos updateCarritoThunk que no está en tu API de Carrito
-/*
-export const updateCarritoThunk = createAsyncThunk(
-  'carrito/update',
-  async ({ id, body }, { rejectWithValue }) => {
-    // Si tuvieras una función update, la llamarías aquí:
-    // const data = await carritoAPI.updateCarrito(id, body);
-    // return data;
-    return rejectWithValue('Update no implementado para Carrito');
-  }
-);
-*/
