@@ -251,7 +251,6 @@ const handleSubmit = async () => {
                 <Select placeholder="Categoría" allowClear>
                     <Option value="Sedán">Sedán</Option>
                     <Option value="SUV">SUV</Option>
-                    <Option value="Hatchback">Hatchback</Option>
                     <Option value="Lujo">Lujo</Option>
                     <Option value="Deportivo">Deportivo</Option>
                 </Select>
