@@ -13,7 +13,7 @@ const LoginPage = () => {
   const dispatch = useDispatch();
   const [api, contextHolder] = notification.useNotification();
 
-  // ✅ Función helper para extraer mensajes de error
+  // Función helper para extraer mensajes de error
   const getErrorMessage = (error) => {
     let msg = 'Error al iniciar sesión.';
     if (typeof error === 'string') msg = error;
@@ -28,9 +28,11 @@ const LoginPage = () => {
     setError(null);
     
     try {
+      // ✅ Solución Implementada: Eliminar espacios al inicio y final
+      // Antes de enviar las credenciales a la API/Thunk.
       const credentials = {
-        Email: email,
-        Contrasena: password
+        Email: email.trim(),
+        Contrasena: password.trim()
       };
       
       const respuestaApi = await dispatch(loginThunk(credentials)).unwrap();
@@ -57,10 +59,10 @@ const LoginPage = () => {
       
       setAuth({
         IdUsuario: usuario.IdUsuario || usuario.idUsuario,
-        Email:     usuario.Email || usuario.email,
-        Nombre:    usuario.Nombre || usuario.nombre,
-        Apellido:  usuario.Apellido || usuario.apellido,
-        Rol:       usuario.Rol || usuario.rol,
+        Email:     usuario.Email || usuario.email,
+        Nombre:    usuario.Nombre || usuario.nombre,
+        Apellido:  usuario.Apellido || usuario.apellido,
+        Rol:       usuario.Rol || usuario.rol,
         carritoId: carritoId 
       });
       
@@ -108,7 +110,7 @@ const LoginPage = () => {
         loading={loading}
         error={error}
         onLogin={handleLogin}
-        onNavigateRegister={handleNavigateRegister}  
+        onNavigateRegister={handleNavigateRegister}  
       />
     </>
   );

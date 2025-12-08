@@ -86,17 +86,22 @@
 }
 
 /* Título Hero */
+/* Título Hero */
 .hero-title {
   font-size: 72px !important;
   font-weight: 900;
   margin-bottom: 25px !important;
-  color: #ffffff;
-  text-shadow: 
-    0 4px 8px rgba(0, 0, 0, 0.7),
-    0 8px 16px rgba(0, 0, 0, 0.5),
-    0 2px 4px rgba(0, 0, 0, 0.9);
+  color: #000000;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 15px 60px;
+  border-radius: 50px;
+  backdrop-filter: blur(5px);
+  text-shadow: none;
   animation: fadeDown 1s ease-out;
   letter-spacing: 1px;
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.3),
+    0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
 @media (max-width: 768px) {
