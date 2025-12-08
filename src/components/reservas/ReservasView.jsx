@@ -182,7 +182,7 @@ const abrirModalCrear = () => {
         )}
 
         {/* 🔹 ELIMINAR - Solo cuando estado es Pendiente (para todos) */}
-        {estado === 'pendiente' && (
+
           <Popconfirm 
             title={esAdmin ? "¿Eliminar Reserva?" : "¿Cancelar esta reserva?"} 
             onConfirm={() => onEliminar(record.IdReserva)}
@@ -191,7 +191,7 @@ const abrirModalCrear = () => {
               {esAdmin ? "Eliminar" : "Cancelar"}
             </Button>
           </Popconfirm>
-        )}
+
 
         {/* 🔹 VER FACTURA - Confirmada o Finalizada (para todos) */}
         {(estado === 'confirmada' || estado === 'finalizada') && (
