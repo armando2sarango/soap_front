@@ -31,7 +31,7 @@ const vehiculos = vehiculosState.items || [];
     const [procesandoPago, setProcesandoPago] = useState(false);
     const [formPago] = Form.useForm();
     const CUENTA_EMPRESA = "1756177158"; 
-    const NOMBRE_CUENTA_EMPRESA = "RentACar S.A. (Banco X)";
+    const NOMBRE_CUENTA_EMPRESA = "Cuenca Wheels";
 
     useEffect(() => {
         cargarDatos();
@@ -346,23 +346,24 @@ const vehiculos = vehiculosState.items || [];
                         
                         <Row gutter={16}>
                             <Col span={12}>
-                                <Form.Item name="cuentaUsuario" label="Tu Cédula / Cuenta" rules={[{ required: true, message: 'Requerido' }]}>
+                                <Form.Item name="cuentaUsuario" label="Tu Cuenta" rules={[{ required: true, message: 'Requerido' }]}>
                                     <Input placeholder="Ej: 1720..." />
                                 </Form.Item>
                             </Col>
                             <Col span={12}>
-                               <Form.Item name="cuentaEmpresa" label="Cuenta Destino">
-    {/* El Input deshabilitado ahora muestra el NOMBRE de la cuenta */}
-    <Input 
-        value={NOMBRE_CUENTA_EMPRESA} // Usamos la nueva constante del nombre
-        disabled 
-        style={{ fontWeight: 'bold', color: '#333' }} 
-    />
-</Form.Item>
-<Text type="secondary" style={{ marginTop: '-15px', display: 'block' }}>
-    Nro. Cuenta: {CUENTA_EMPRESA}
-</Text>
-                            </Col>
+        {/* Usamos un div con la misma altura de Form.Item */}
+        <div style={{ marginBottom: 24 }}> 
+            <label className="ant-form-item-required">Cuenta Destino</label>
+            <p style={{ fontWeight: 'bold', margin: '4px 0 0 0' }}>
+                {/* Muestra el nombre legible */}
+                {NOMBRE_CUENTA_EMPRESA} 
+            </p>
+            <Text type="secondary" style={{ fontSize: '12px' }}>
+                {/* Muestra el número real para referencia
+                Nro. Cuenta: {CUENTA_EMPRESA} */}
+            </Text>
+        </div>
+    </Col>
                         </Row>
                         <p style={{ fontSize: '12px', color: '#666' }}>
                             * Al confirmar, el sistema validará tu saldo, cambiará el estado a "Confirmada" y generará la factura.

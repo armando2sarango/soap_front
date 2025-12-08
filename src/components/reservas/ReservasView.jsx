@@ -152,52 +152,59 @@ const abrirModalCrear = () => {
   width: 200,
   render: (_, record) => {
     const estado = record.Estado ? record.Estado.toLowerCase() : '';
+    // Condición para el botón Eliminar/Cancelar:
+    // 1. Siempre que sea Admin (esAdmin es true), O
+    // 2. Si es usuario normal Y el estado es 'pendiente'.
+    const puedeEliminarOCancelar = esAdmin || estado === 'pendiente';
+    
     return (
-      <Space size="small">
-        
-        {/* 🔹 EDITAR - Solo cuando estado es Pendiente (para todos) */}
-        {estado === 'pendiente' && (
-          <Tooltip title="Modificar Fechas/Vehículo">
-            <Button 
-              size="small" 
-              icon={<EditOutlined />} 
-              onClick={() => abrirModalEditar(record)}
-            >
-              Editar
-            </Button>
-          </Tooltip>
-        )}
+        <Space size="small">
+            
+            {/* 🔹 EDITAR - Solo cuando estado es Pendiente (para todos) */}
+            {estado === 'pendiente' && (
+                <Tooltip title="Modificar Fechas/Vehículo">
+                    <Button 
+                        size="small" 
+                        icon={<EditOutlined />} 
+                        onClick={() => abrirModalEditar(record)}
+                    >
+                        Editar
+                    </Button>
+                </Tooltip>
+            )}
 
-        {/* 🔹 PAGAR - Solo usuarios finales en estado Pendiente */}
-        {!esAdmin && estado === 'pendiente' && (
-          <Button 
-            type="primary" 
-            size="small" 
-            icon={<CreditCardOutlined />} 
-            style={{ background: '#faad14', borderColor: '#faad14' }}
-            onClick={() => onPagar(record)}
-          >
-            Pagar
-          </Button>
-        )}
+            {/* 🔹 PAGAR - Solo usuarios finales en estado Pendiente */}
+            {!esAdmin && estado === 'pendiente' && (
+                <Button 
+                    type="primary" 
+                    size="small" 
+                    icon={<CreditCardOutlined />} 
+                    style={{ background: '#faad14', borderColor: '#faad14' }}
+                    onClick={() => onPagar(record)}
+                >
+                    Pagar
+                </Button>
+            )}
 
-        {/* 🔹 ELIMINAR - Solo cuando estado es Pendiente (para todos) */}
+            {/* 🔹 ELIMINAR/CANCELAR - El administrador puede hacerlo en cualquier estado. El usuario, solo en Pendiente. */}
+            {puedeEliminarOCancelar && (
+                <Popconfirm 
+                    title={esAdmin ? "¿Eliminar Reserva permanentemente?" : "¿Cancelar esta reserva?"} 
+                    onConfirm={() => onEliminar(record.IdReserva)}
+                    // Nota: Se recomienda solo permitir eliminar permanentemente si la reserva es Pendiente, Cancelada o Rechazada
+                >
+                    <Button size="small" danger icon={<DeleteOutlined />}>
+                        {esAdmin ? "Eliminar" : "Cancelar"}
+                    </Button>
+                </Popconfirm>
+            )}
 
-          <Popconfirm 
-            title={esAdmin ? "¿Eliminar Reserva?" : "¿Cancelar esta reserva?"} 
-            onConfirm={() => onEliminar(record.IdReserva)}
-          >
-            <Button size="small" danger icon={<DeleteOutlined />}>
-              {esAdmin ? "Eliminar" : "Cancelar"}
-            </Button>
-          </Popconfirm>
 
-
-        {/* 🔹 VER FACTURA - Confirmada o Finalizada (para todos) */}
-        {(estado === 'confirmada' || estado === 'finalizada') && (
-          <Button 
-                    type="default" // Usamos default para no competir con el botón Pagar
-                    size="small" // Para mantener el tamaño consistente
+            {/* 🔹 VER FACTURA - Confirmada o Finalizada (para todos) */}
+            {(estado === 'confirmada' || estado === 'finalizada') && (
+                <Button 
+                    type="default" 
+                    size="small" 
                     icon={<FileTextOutlined style={{ color: '#1890ff' }} />} 
                     onClick={() => {
                         const idUsuarioFactura = record.IdUsuario || 0;
@@ -206,24 +213,24 @@ const abrirModalCrear = () => {
                 >
                     Ver Factura
                 </Button>
-        )}
+            )}
 
-        {/* 🔹 FINALIZAR - Solo Admin cuando estado es Confirmada */}
-        {esAdmin && estado === 'confirmada' && (
-          <Popconfirm 
-            title="¿Finalizar Renta?" 
-            onConfirm={() => onCambiarEstado(record.IdReserva, 'Finalizada', record)}
-          >
-            <Button size="small" icon={<FlagOutlined />}>
-              Finalizar
-            </Button>
-          </Popconfirm>
-        )}
-        
-      </Space>
+            {/* 🔹 FINALIZAR - Solo Admin cuando estado es Confirmada */}
+            {esAdmin && estado === 'confirmada' && (
+                <Popconfirm 
+                    title="¿Finalizar Renta y liberar vehículo?" 
+                    onConfirm={() => onCambiarEstado(record.IdReserva, 'Finalizada', record)}
+                >
+                    <Button size="small" icon={<FlagOutlined />}>
+                        Finalizar
+                    </Button>
+                </Popconfirm>
+            )}
+            
+        </Space>
     );
-  }
 }
+    }
   ].filter(col => !col.hidden);
 
   return (
