@@ -252,7 +252,7 @@ const handleSubmit = async () => {
                     <Option value="Sedán">Sedán</Option>
                     <Option value="SUV">SUV</Option>
                     <Option value="Hatchback">Hatchback</Option>
-                    <Option value="Pickup">Pickup</Option>
+                    <Option value="Lujo">Lujo</Option>
                     <Option value="Deportivo">Deportivo</Option>
                 </Select>
             </Form.Item>
@@ -487,9 +487,9 @@ const handleSubmit = async () => {
                 <Select placeholder="Selecciona categoría">
                   <Option value={1}>Sedán</Option>
                   <Option value={2}>SUV</Option>
-                  <Option value={3}>Hatchback</Option>
-                  <Option value={4}>Pickup</Option>
-                  <Option value={5}>Deportivo</Option>
+                   <Option value={3}>Deportivo</Option>
+                  <Option value={4}>Lujo</Option>
+
                 </Select>
               </Form.Item>
             </Col>
