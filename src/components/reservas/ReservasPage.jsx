@@ -31,6 +31,7 @@ const vehiculos = vehiculosState.items || [];
     const [procesandoPago, setProcesandoPago] = useState(false);
     const [formPago] = Form.useForm();
     const CUENTA_EMPRESA = "1756177158"; 
+    const NOMBRE_CUENTA_EMPRESA = "RentACar S.A. (Banco X)";
 
     useEffect(() => {
         cargarDatos();
@@ -350,9 +351,17 @@ const vehiculos = vehiculosState.items || [];
                                 </Form.Item>
                             </Col>
                             <Col span={12}>
-                                <Form.Item name="cuentaEmpresa" label="Cuenta Destino">
-                                    <Input disabled style={{ fontWeight: 'bold', color: '#333' }} />
-                                </Form.Item>
+                               <Form.Item name="cuentaEmpresa" label="Cuenta Destino">
+    {/* El Input deshabilitado ahora muestra el NOMBRE de la cuenta */}
+    <Input 
+        value={NOMBRE_CUENTA_EMPRESA} // Usamos la nueva constante del nombre
+        disabled 
+        style={{ fontWeight: 'bold', color: '#333' }} 
+    />
+</Form.Item>
+<Text type="secondary" style={{ marginTop: '-15px', display: 'block' }}>
+    Nro. Cuenta: {CUENTA_EMPRESA}
+</Text>
                             </Col>
                         </Row>
                         <p style={{ fontSize: '12px', color: '#666' }}>
