@@ -92,11 +92,29 @@ export async function getUsuarioById(id) {
 // ============================================================
 // 🟢 POST - Crear Usuario
 // ============================================================
+// src/api/usuarios/restCalls.js
+
 export async function createUsuario(userData) {
+    // Mapear el objeto userData a parámetros planos
+    const body = {
+        nombre: userData.Nombre || userData.nombre || '',
+        apellido: userData.Apellido || userData.apellido || '',
+        email: userData.Email || userData.email || '',
+        contrasena: userData.Contrasena || userData.contrasena || userData.password || '',
+        direccion: userData.Direccion || userData.direccion || '',
+        pais: userData.Pais || userData.pais || '',
+        edad: userData.Edad || userData.edad || 0,
+        tipoIdentificacion: userData.TipoIdentificacion || userData.tipoIdentificacion || '',
+        identificacion: userData.Identificacion || userData.identificacion || '',
+        rol: userData.Rol || userData.rol || 'Cliente'
+    };
+
+    console.log('📤 Body CrearUsuario:', body);
+
     const response = await makeSoapRequest(
         USERS_SERVICE,
         'CrearUsuario',
-        { dto: userData },
+        body, // ✅ Enviar parámetros planos directamente
         USERS_NAMESPACE
     );
     

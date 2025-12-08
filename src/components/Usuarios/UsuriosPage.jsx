@@ -42,7 +42,7 @@ const UsuariosPage = () => {
     Nombre: values.Nombre,
     Apellido: values.Apellido,
     Email: values.Email,
-    Contrasena: values.Contrasena,
+    Contrasena: values.Contrasena || "12345",
     Direccion: values.Direccion,
     Edad: values.Edad ? parseInt(values.Edad) : null,
     Pais: values.Pais,
