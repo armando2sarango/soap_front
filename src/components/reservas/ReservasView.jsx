@@ -195,16 +195,17 @@ const abrirModalCrear = () => {
 
         {/* 🔹 VER FACTURA - Confirmada o Finalizada (para todos) */}
         {(estado === 'confirmada' || estado === 'finalizada') && (
-          <Tooltip title="Ver Factura">
-            <Button 
-              type="text" 
-              icon={<FileTextOutlined style={{ color: '#1890ff' }} />}  
-              onClick={() => {
-                const idUsuarioFactura = record.IdUsuario || 0;
-                onVerPagos(record.IdReserva, idUsuarioFactura);
-              }} 
-            />
-          </Tooltip>
+          <Button 
+                    type="default" // Usamos default para no competir con el botón Pagar
+                    size="small" // Para mantener el tamaño consistente
+                    icon={<FileTextOutlined style={{ color: '#1890ff' }} />} 
+                    onClick={() => {
+                        const idUsuarioFactura = record.IdUsuario || 0;
+                        onVerPagos(record.IdReserva, idUsuarioFactura);
+                    }} 
+                >
+                    Ver Factura
+                </Button>
         )}
 
         {/* 🔹 FINALIZAR - Solo Admin cuando estado es Confirmada */}

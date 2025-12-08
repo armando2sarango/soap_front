@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Table, Button, Modal, Form, InputNumber, Select,Space } from 'antd'; 
-import { FilePdfOutlined,ExclamationCircleOutlined,DeleteOutlined } from '@ant-design/icons';
+import { FilePdfOutlined,ExclamationCircleOutlined,DeleteOutlined,FileTextOutlined} from '@ant-design/icons';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -136,8 +136,8 @@ const FacturasView = ({
       dataIndex: "IdFactura",
       render: (idFactura, record) => record.UriFactura ? (
         <Button 
-          type="primary" 
-          icon={<FilePdfOutlined />}
+          type="default"
+         icon={<FileTextOutlined style={{ color: '#1890ff' }} />}  
           onClick={() => window.open(`/factura/ver?id=${idFactura}`, '_blank')}
         >
           Ver Factura
