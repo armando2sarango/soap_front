@@ -1,6 +1,14 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import * as reservaAPI from './restCalls'; // Llama al archivo SOAP
-
+const { 
+    getReservas, 
+    getReservaByIdUsuario, 
+    createReserva, 
+    updateEstado, 
+    deleteReserva, 
+    // ✅ FUNCIÓN FALTANTE
+    updateReserva // Asegúrate de que esta función exista y se exporte desde restCalls.js
+} = reservaAPI;
 // ============================================================
 // 🔵 Traer todas las reservas (Admin)
 // ============================================================
@@ -76,4 +84,17 @@ export const deleteReservaThunk = createAsyncThunk(
       return rejectWithValue(error.message || 'Error al eliminar la reserva');
     }
   }
+);
+export const updateReservaThunk = createAsyncThunk(
+    'reserva/update',
+    async ({ id, body }, { rejectWithValue }) => {
+        try {
+            // Llama a la nueva función de la API
+            const data = await updateReserva(id, body);
+            // Devolvemos el objeto actualizado
+            return data; 
+        } catch (error) {
+            return rejectWithValue(error.message || 'Error al actualizar la reserva');
+        }
+    }
 );

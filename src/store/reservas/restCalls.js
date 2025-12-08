@@ -100,3 +100,29 @@ export async function deleteReserva(id) {
     if (!response.success) throw new Error(response.error);
     return true; 
 }
+export async function updateReserva(idReserva, reservaData) {
+    // Aseguramos que el ID de la reserva se pase en el DTO
+    reservaData.IdReserva = idReserva; 
+
+    const response = await makeSoapRequest(
+        RESERVA_SERVICE,
+        'ActualizarReserva', // Nombre del Web Method en C#
+        { 
+            // ⚠️ NOTA: El Web Method de C# recibe ReservaDto, no idReserva separado.
+            // Ajustamos el payload para que coincida con el backend de C#
+            reserva: reservaData 
+        },
+        RESERVA_NAMESPACE
+    );
+    
+    // El Web Method retorna 'bool', pero el makeSoapRequest.data debería ser el objeto si la lógica lo devuelve.
+    // Asumimos que si response.success es true, la actualización fue exitosa.
+    if (!response.success) {
+        throw new Error(response.error || "Fallo en la comunicación SOAP al actualizar reserva.");
+    }
+    
+    // Dado que el backend retorna 'bool' (true/false) para ActualizarReserva, 
+    // devolvemos la reservaData completa para que el slice la use.
+    // Si el backend devolviera el objeto actualizado, usaríamos response.data.
+    return reservaData; 
+}

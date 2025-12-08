@@ -4,7 +4,7 @@ import {
   fetchReservasIdUsuario,
   createReservaThunk,
   updateEstadoReservaThunk,
-  deleteReservaThunk
+  deleteReservaThunk,updateReservaThunk
 } from './thunks';
 
 const initialState = {
@@ -135,9 +135,31 @@ const reservasSlice = createSlice({
       .addCase(deleteReservaThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || action.error.message || 'Error al eliminar';
-      });
-  }
+      })
+      .addCase(updateReservaThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateReservaThunk.fulfilled, (state, action) => {
+        state.loading = false;
+        state.error = null;
+        
+        const reservaActualizada = action.payload;
+        // Encontrar el índice del ítem que se actualizó usando IdReserva
+        const index = state.items.findIndex(r => r.IdReserva === reservaActualizada.IdReserva);
+        
+        if (index !== -1) {
+          // Reemplazar el objeto antiguo con el objeto actualizado (que devolvimos en el thunk)
+          state.items[index] = reservaActualizada;
+        }
+      })
+      .addCase(updateReservaThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message || 'Error al actualizar reserva';
+      });
+  }
 });
+
 
 export const { clearError, clearSelection } = reservasSlice.actions;
 export default reservasSlice.reducer;
