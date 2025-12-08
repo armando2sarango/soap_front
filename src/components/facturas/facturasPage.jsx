@@ -24,14 +24,23 @@ const FacturasPage = () => {
   useEffect(() => {
     dispatch(fetchFacturas());
     if (esAdmin) {
-      dispatch(fetchUsuarios()); // Cargar usuarios para el select
-      dispatch(fetchReservas());  // Cargar reservas para el select
+      dispatch(fetchUsuarios());
+      dispatch(fetchReservas());
     }
   }, [dispatch, esAdmin]);
 
+  // ✅ Función helper para extraer mensajes de error
+  const getErrorMessage = (error) => {
+    let msg = 'Error desconocido.';
+    if (typeof error === 'string') msg = error;
+    else if (error?.message) msg = error.message;
+    if (error?.data?.Message) msg = error.data.Message;
+    if (error?.ExceptionMessage) msg = error.ExceptionMessage;
+    return msg;
+  };
+
   const handleCrear = async (factura) => {
     try {
-      // Crear el payload con la estructura que espera el backend
       const payload = {
         IdReserva: factura.IdReserva,
         ValorTotal: factura.ValorTotal
@@ -40,44 +49,51 @@ const FacturasPage = () => {
       await dispatch(createFacturaThunk(payload)).unwrap();
       
       api.success({ 
-        message: '✅ Factura creada', 
+        message: 'Factura Creada', 
+        description: 'La factura se ha creado exitosamente.',
+        placement: 'topRight',
+        duration: 3,
       });
       
       dispatch(fetchFacturas());
       return true;
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
       api.error({ 
-        message: ' Error al crear', 
-        description: err.message || 'No se pudo crear la factura' 
+        message: 'Error al Crear Factura', 
+        description: getErrorMessage(error),
+        placement: 'topRight',
+        duration: 4,
       });
       return false;
     }
   };
 
-const handleEditar = async (factura) => {
-  try {
-    await dispatch(updateFacturaThunk({
-      id: factura.IdFactura,   // 👈 ahora sí coincide
-      body: factura
-    })).unwrap();
+  const handleEditar = async (factura) => {
+    try {
+      await dispatch(updateFacturaThunk({
+        id: factura.IdFactura,
+        body: factura
+      })).unwrap();
 
-    api.success({ 
-      message: '✅ Factura actualizada',
-      description: 'Los cambios se guardaron correctamente' 
-    });
+      api.success({ 
+        message: 'Factura Actualizada',
+        description: 'Los cambios se han guardado correctamente.',
+        placement: 'topRight',
+        duration: 3,
+      });
 
-    dispatch(fetchFacturas());
-    return true;
-  } catch (err) {
-    console.error(err);
-    api.error({ 
-      message: '❌ Error al actualizar', 
-      description: err.message || 'No se pudo actualizar la factura' 
-    });
-    return false;
-  }
-};
+      dispatch(fetchFacturas());
+      return true;
+    } catch (error) {
+      api.error({ 
+        message: 'Error al Actualizar Factura', 
+        description: getErrorMessage(error),
+        placement: 'topRight',
+        duration: 4,
+      });
+      return false;
+    }
+  };
 
   return (
     <>

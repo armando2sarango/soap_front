@@ -5,39 +5,56 @@ import { notification } from 'antd';
 import LoginView from './LoginView';
 import { loginThunk } from '../../store/usuarios/thunks';
 import { setAuth } from '../../services/auth';
+
 const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [api, contextHolder] = notification.useNotification();
+
+  // ✅ Función helper para extraer mensajes de error
+  const getErrorMessage = (error) => {
+    let msg = 'Error al iniciar sesión.';
+    if (typeof error === 'string') msg = error;
+    else if (error?.message) msg = error.message;
+    if (error?.data?.Message) msg = error.data.Message;
+    if (error?.ExceptionMessage) msg = error.ExceptionMessage;
+    return msg;
+  };
+
   const handleLogin = async (email, password, rememberMe) => {
     setLoading(true);
     setError(null);
+    
     try {
       const credentials = {
         Email: email,
         Contrasena: password
       };
+      
       const respuestaApi = await dispatch(loginThunk(credentials)).unwrap();
 
       if (!respuestaApi) {
         throw new Error('Credenciales incorrectas.');
       }
+      
       const usuario = respuestaApi.data || respuestaApi;
 
       if (!usuario.IdUsuario && !usuario.idUsuario) {
-          throw new Error('Error: La respuesta del servidor no contiene un ID de usuario válido.');
+        throw new Error('Error: La respuesta del servidor no contiene un ID de usuario válido.');
       }
+      
       let carritoId = null;
       const links = respuestaApi.links || usuario.Links || [];
       
       if (Array.isArray(links)) {
         const linkCarrito = links.find(l => l.rel === 'carrito');
         if (linkCarrito) {
-            carritoId = null; 
+          carritoId = null; 
         }
       }
+      
       setAuth({
         IdUsuario: usuario.IdUsuario || usuario.idUsuario,
         Email:     usuario.Email || usuario.email,
@@ -46,27 +63,31 @@ const LoginPage = () => {
         Rol:       usuario.Rol || usuario.rol,
         carritoId: carritoId 
       });
+      
       if (rememberMe) {
         localStorage.setItem('rememberMe', 'true');
       } else {
         localStorage.removeItem('rememberMe');
       }
+      
       api.success({
-        message: 'Ingreso correcto',
-        description: `¡Bienvenido ${usuario.Nombre} ${usuario.Apellido}!`,
+        message: 'Inicio de Sesión Exitoso',
+        description: `¡Bienvenido ${usuario.Nombre || ''} ${usuario.Apellido || ''}!`,
         placement: 'topRight',
         duration: 3,
       });
+      
       setTimeout(() => {
         navigate('/home');
       }, 500);
 
-    } catch (err) {
-      console.error('Error en login:', err);
-      const errorMessage = typeof err === 'string' ? err : (err.message || 'Error al iniciar sesión');
+    } catch (error) {
+      console.error('Error en login:', error);
+      const errorMessage = getErrorMessage(error);
       setError(errorMessage);
+      
       api.error({
-        message: 'Error de autenticación',
+        message: 'Error de Autenticación',
         description: errorMessage,
         placement: 'topRight',
         duration: 4,

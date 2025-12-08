@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { notification, Modal, DatePicker, Form, Divider, Button,Row, Col } from 'antd';
+import { notification, Modal, DatePicker, Form, Divider, Button, Row, Col } from 'antd';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import CarritoView from './carritoView'; 
 import { fetchCarritos, deleteCarritoThunk } from '../../store/carrito/thunks'; 
 import { createReservaThunk } from '../../store/reservas/thunks';
 import { getCarritoId, getUserId } from '../../services/auth'; 
-import { fetchVehiculoById } from '../../store/autos/thunks'; // Solo para ver detalles visuales si quieres
+import { fetchVehiculoById } from '../../store/autos/thunks';
 
 const { RangePicker } = DatePicker;
 
@@ -28,6 +28,16 @@ const CarritoPage = () => {
   const [formFechas] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const IVA_PORCENTAJE = 0.15;
+
+  // ✅ Función helper para extraer mensajes de error
+  const getErrorMessage = (error) => {
+    let msg = 'Error desconocido.';
+    if (typeof error === 'string') msg = error;
+    else if (error?.message) msg = error.message;
+    if (error?.data?.Message) msg = error.data.Message;
+    if (error?.ExceptionMessage) msg = error.ExceptionMessage;
+    return msg;
+  };
 
   useEffect(() => {
     cargarCarrito(); 
@@ -69,10 +79,20 @@ const CarritoPage = () => {
       if (vehiculoSeleccionado?.IdItem === idItem) {
         setVehiculoSeleccionado(null);
       }
-      api.success({ message: 'Eliminado', description: 'Vehículo removido del carrito.' });
+      api.success({ 
+        message: 'Vehículo Eliminado', 
+        description: 'El vehículo ha sido removido de tu carrito.',
+        placement: 'topRight',
+        duration: 3,
+      });
       cargarCarrito();
     } catch (error) {
-      api.error({ message: 'Error', description: 'No se pudo eliminar.' });
+      api.error({ 
+        message: 'Error al Eliminar', 
+        description: getErrorMessage(error),
+        placement: 'topRight',
+        duration: 4,
+      });
     }
   };
 
@@ -91,7 +111,12 @@ const CarritoPage = () => {
       const vehiculo = await dispatch(fetchVehiculoById(idVehiculo)).unwrap();
       setVehiculoDetalle(vehiculo);
     } catch (error) {
-      api.error({ message: 'Error', description: 'No se pudo cargar la información.' });
+      api.error({ 
+        message: 'Error al Cargar Detalles', 
+        description: getErrorMessage(error),
+        placement: 'topRight',
+        duration: 4,
+      });
       setDetallesVisible(false);
     } finally {
       setCargandoDetalle(false);
@@ -107,20 +132,31 @@ const CarritoPage = () => {
     const idUsuario = getUserId();
     
     if (!idUsuario) {
-      api.warning({ message: 'Inicia sesión', description: 'Debes estar logueado para reservar.' });
+      api.warning({ 
+        message: 'Inicio de Sesión Requerido', 
+        description: 'Debes estar logueado para crear una reserva.',
+        placement: 'topRight',
+        duration: 4,
+      });
       return;
     }
     
     if (items.length === 0) {
-      api.info({ message: 'Carrito vacío', description: 'Agrega autos primero.' });
+      api.info({ 
+        message: 'Carrito Vacío', 
+        description: 'Agrega vehículos al carrito antes de reservar.',
+        placement: 'topRight',
+        duration: 3,
+      });
       return;
     }
 
     if (!vehiculoSeleccionado) {
       api.warning({ 
-        message: '⚠️ Selecciona un vehículo', 
+        message: 'Selecciona un Vehículo', 
         description: 'Marca la casilla del vehículo que deseas reservar.',
-        duration: 4
+        placement: 'topRight',
+        duration: 4,
       });
       return;
     }
@@ -141,48 +177,39 @@ const CarritoPage = () => {
         setProcesando(true);
 
         try {
-
-          
             const payloadReserva = {
                 IdUsuario: parseInt(idUsuario),
                 IdVehiculo: vehiculoSeleccionado.IdVehiculo,
                 FechaInicio: inicio.format('YYYY-MM-DDTHH:mm:ss'),
                 FechaFin: fin.format('YYYY-MM-DDTHH:mm:ss'),
-
             };
 
             await dispatch(createReservaThunk(payloadReserva)).unwrap();
-
             await dispatch(deleteCarritoThunk(vehiculoSeleccionado.IdItem)).unwrap();
             
             api.success({ 
-                message: '✅ Reserva Creada', 
-                description: `Tu reserva está PENDIENTE. Ve a "Mis Reservas" para realizar el pago y confirmarla.`,
-                duration: 6
+                message: 'Reserva Creada', 
+                description: 'Tu reserva está PENDIENTE. Ve a "Mis Reservas" para realizar el pago y confirmarla.',
+                placement: 'topRight',
+                duration: 6,
             });
 
             setIsModalOpen(false);
             setVehiculoSeleccionado(null);
             setTimeout(() => navigate('/reservas'), 2000);
 
-        } catch (err) {
-            console.error('Error reservando:', err);
-            
-            let mensajeError = 'Error desconocido';
-            if (err?.message) mensajeError = err.message;
-            else if (typeof err === 'string') mensajeError = err;
-            else if (err?.data?.Message) mensajeError = err.data.Message;
-            
+        } catch (error) {
             api.error({
-                message: 'No se pudo reservar',
-                description: mensajeError, // "El vehículo ya está reservado", etc.
-                duration: 6
+                message: 'Error al Crear Reserva',
+                description: getErrorMessage(error),
+                placement: 'topRight',
+                duration: 6,
             });
         }
         
         cargarCarrito();
 
-    } catch (err) {
+    } catch (error) {
         // Error de validación del formulario
     } finally {
         setProcesando(false);
@@ -216,7 +243,6 @@ const CarritoPage = () => {
       >
         {cargandoDetalle ? <p>Cargando...</p> : vehiculoDetalle && (
           <div>
-             {/* Renderizado simple de detalles */}
              <Row gutter={16}>
                <Col span={12}>
                   <p><strong>Marca:</strong> {vehiculoDetalle.Marca}</p>
@@ -232,7 +258,7 @@ const CarritoPage = () => {
         )}
       </Modal>
 
-      {/* MODAL DE FECHAS (SOLO FECHAS) */}
+      {/* MODAL DE FECHAS */}
       <Modal
         title={<div style={{ fontSize: '18px', fontWeight: 'bold' }}>📅 Confirmar Reserva</div>}
         open={isModalOpen}

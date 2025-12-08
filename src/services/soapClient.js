@@ -1,15 +1,14 @@
-// src/services/soapClient.js
 
-// Cliente genérico para llamar servicios SOAP (.asmx)
+import { loaderOn, loaderOff } from '../utils/loaderManager';
+
+
 export async function makeSoapRequest(servicePath, methodName, params = {}, namespaceUri) {
-  // Namespace por defecto de TODOS tus servicios ASMX
+
   const DEFAULT_NAMESPACE = "http://rentaautos.com/";
   const NAMESPACE = namespaceUri || DEFAULT_NAMESPACE;
 
   const baseUrl = process.env.REACT_APP_SOAP_BASE_URL || "";
   const fullUrl = `${baseUrl}${servicePath}`;
-
-  // Escapar caracteres especiales en XML
   const escapeXml = (str) => {
     if (str === null || str === undefined) return "";
     return String(str)
@@ -20,7 +19,6 @@ export async function makeSoapRequest(servicePath, methodName, params = {}, name
       .replace(/'/g, "&apos;");
   };
 
-  // Construir XML de parámetros a partir de un objeto JS
   const buildParamsXml = (obj) => {
     if (!obj || typeof obj !== "object") return "";
 
@@ -32,7 +30,7 @@ export async function makeSoapRequest(servicePath, methodName, params = {}, name
         continue;
       }
 
-      // El nombre de la etiqueta solo puede tener letras/números/_
+      
       const sanitizedKey = key.trim().replace(/[^a-zA-Z0-9_]/g, "_");
 
       // null o vacío → xsi:nil
@@ -91,6 +89,9 @@ export async function makeSoapRequest(servicePath, methodName, params = {}, name
   console.log("📄 SOAP Envelope XML:", soapEnvelope);
   console.log("🔑 SOAPAction:", soapAction);
 
+  // ✅ MOSTRAR LOADER ANTES DE LA PETICIÓN
+  loaderOn();
+
   try {
     const response = await fetch(fullUrl, {
       method: "POST",
@@ -122,6 +123,9 @@ export async function makeSoapRequest(servicePath, methodName, params = {}, name
 
       console.error("❌ SOAP Fault:", errorMessage);
 
+      // ✅ OCULTAR LOADER EN CASO DE ERROR
+      loaderOff();
+
       return {
         success: false,
         error: errorMessage,
@@ -141,28 +145,43 @@ export async function makeSoapRequest(servicePath, methodName, params = {}, name
       if (typeof parsedObject === "object" && parsedObject !== null) {
         const keys = Object.keys(parsedObject);
         if (keys.length === 1 && Array.isArray(parsedObject[keys[0]])) {
+          // ✅ OCULTAR LOADER AL FINALIZAR
+          loaderOff();
           return { success: true, data: parsedObject[keys[0]] };
         }
       }
 
+      // ✅ OCULTAR LOADER AL FINALIZAR
+      loaderOff();
       return { success: true, data: parsedObject };
     }
 
     // Si no hay resultTag, lo consideramos error
     if (!response.ok) {
+      // ✅ OCULTAR LOADER EN CASO DE ERROR
+      loaderOff();
       return {
         success: false,
         error: `HTTP ${response.status} - ${response.statusText}`,
       };
     }
 
+    // ✅ OCULTAR LOADER EN CASO DE ERROR
+    loaderOff();
     return {
       success: false,
       error: "No se encontró tag de resultado en la respuesta SOAP.",
     };
   } catch (error) {
     console.error("❌ SOAP Error (fetch):", error);
-    return { success: false, error: error.message || "Error de conexión o red." };
+    
+    // ✅ OCULTAR LOADER EN CASO DE ERROR
+    loaderOff();
+    
+    return { 
+      success: false, 
+      error: error.message || "Error de conexión o red." 
+    };
   }
 }
 
