@@ -1,7 +1,7 @@
 import React from 'react';
 import { Form, Input, Button, Card, Typography, Divider, Checkbox } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
-import './Auth.css'; // CSS unificado
+import './Auth.css';
 
 const { Title, Text, Link } = Typography;
 

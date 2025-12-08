@@ -130,7 +130,7 @@ const ReservasView = ({
                  Pagar
                </Button>
             )}
-            {(estado === 'confirmada' || estado === 'finalizada') && (
+            {!esAdmin && (estado === 'confirmada' || estado === 'finalizada') && (
               <Tooltip title="Ver Factura">
                <Button type="text" icon={<FileTextOutlined style={{ color: '#1890ff' }} />} 
         onClick={() => {

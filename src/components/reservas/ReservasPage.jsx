@@ -10,9 +10,7 @@ import { fetchUsuarios } from '../../store/usuarios/thunks';
 import { createPagoThunk } from '../../store/pagos/thunks'; 
 import { getUserId, isAdmin } from '../../services/auth'; 
 import dayjs from 'dayjs';
-
 const { Text } = Typography;
-
 const ReservasPage = () => {
   const dispatch = useDispatch();
   const { items = [], loading = false } = useSelector((state) => state.reservas || {});
@@ -111,8 +109,6 @@ const ReservasPage = () => {
         setProcesandoPago(false);
     }
   };
-
-  // ... (Tus otras funciones: handleEliminar, handleVerFacturas, handleCambiarEstado, handleCrearReserva se mantienen igual)
   const handleEliminar = async (id) => {
     try { await dispatch(deleteReservaThunk(id)).unwrap(); message.success("Cancelada"); cargarDatos(); } 
     catch { message.error("Error al cancelar"); }
@@ -135,8 +131,6 @@ const handleVerFacturas = async (idReserva, idUsuarioParam) => {
         console.error(error);
     }
 }
-
-  // Función para crear reserva desde el Admin (sin pago inmediato)
   const handleCrearReservaAdmin = async (dto) => {
       try {
           await dispatch(createReservaThunk(dto)).unwrap();
@@ -196,8 +190,6 @@ const handleVerFacturas = async (idReserva, idUsuarioParam) => {
             ]}
         />
       </Modal>
-
-      {/* MODAL DE PAGO (El mismo diseño de CarritoPage) */}
       <Modal
         title={
           <div style={{ fontSize: '18px', fontWeight: 'bold' }}>
