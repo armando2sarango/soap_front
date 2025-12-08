@@ -87,7 +87,10 @@
 
 /* Título Hero */
 /* Título Hero */
+@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@700;900&display=swap');
+
 .hero-title {
+  font-family: "Raleway", sans-serif;
   font-size: 72px !important;
   font-weight: 900;
   margin-bottom: 25px !important;
@@ -98,11 +101,13 @@
   backdrop-filter: blur(5px);
   text-shadow: none;
   animation: fadeDown 1s ease-out;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
   box-shadow: 
     0 10px 40px rgba(0, 0, 0, 0.3),
     0 5px 15px rgba(0, 0, 0, 0.2);
 }
+
+
 
 @media (max-width: 768px) {
   .hero-title {

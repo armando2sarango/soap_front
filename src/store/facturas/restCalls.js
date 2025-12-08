@@ -115,12 +115,20 @@ export async function updateFactura(idFactura, factura) {
 // WebMethod: EliminarFactura
 // ============================================================
 export async function deleteFactura(id) {
-  const response = await makeSoapRequest(
-    FACTURA_SERVICE,
-    'EliminarFactura',
-    { idFactura: id }, // ⚠ Verificar nombre del parámetro
-    FACTURA_NAMESPACE
-  );
+  const response = await makeSoapRequest(
+    FACTURA_SERVICE,
+    'EliminarFactura',
+    { idFactura: id },
+    FACTURA_NAMESPACE
+  );
 
-  return response.success;
+  // Si makeSoapRequest no lanzó un error (SoapFault),
+  // verificamos que el Web Method haya retornado 'true'.
+  if (response.success && response.data === true) {
+    return true;
+  }
+  
+  // Si la llamada fue OK (success: true) pero data es false, o cualquier otro caso,
+  // lanzamos un error que el thunk atrapará como 'rejected'.
+  throw new Error("La eliminación no fue exitosa o la factura no fue encontrada.");
 }

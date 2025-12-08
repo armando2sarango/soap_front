@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { notification } from 'antd';
+import { notification } from 'antd'; // 💡 Ya no se importa Modal aquí
 import FacturasView from './facturasView';
 import { 
   fetchFacturas, 
   createFacturaThunk, 
-  updateFacturaThunk 
+  updateFacturaThunk,
+  deleteFacturaThunk 
 } from '../../store/facturas/thunks';
 import { fetchUsuarios } from '../../store/usuarios/thunks';
 import { fetchReservas } from '../../store/reservas/thunks';
@@ -14,6 +15,7 @@ import { isAdmin } from '../../services/auth';
 const FacturasPage = () => {
   const dispatch = useDispatch();
   const [api, contextHolder] = notification.useNotification();
+  // ❌ Se eliminó const [modal, modalContextHolder] = Modal.useModal();
   
   const { facturas, loading } = useSelector(state => state.facturas);
   const { items: usuarios } = useSelector(state => state.usuarios || { items: [] });
@@ -68,6 +70,28 @@ const FacturasPage = () => {
     }
   };
 
+  const handleEliminar = async (idFactura) => {
+    try {
+      await dispatch(deleteFacturaThunk(idFactura)).unwrap();
+      
+      api.success({ 
+        message: 'Factura Eliminada', 
+        description: `La factura #${idFactura} se ha eliminado exitosamente.`,
+        placement: 'topRight',
+        duration: 3,
+      });
+      return true;
+    } catch (error) {
+      api.error({ 
+        message: 'Error al Eliminar Factura', 
+        description: getErrorMessage(error),
+        placement: 'topRight',
+        duration: 4,
+      });
+      return false;
+    }
+  };
+
   const handleEditar = async (factura) => {
     try {
       await dispatch(updateFacturaThunk({
@@ -98,6 +122,7 @@ const FacturasPage = () => {
   return (
     <>
       {contextHolder}
+      {/* ❌ Se eliminó {modalContextHolder} */}
       <FacturasView
         facturas={facturas}
         loading={loading}
@@ -106,7 +131,9 @@ const FacturasPage = () => {
         esAdmin={esAdmin}
         onCrear={handleCrear}
         onEditar={handleEditar}
-        api={api} 
+        api={api}
+        onEliminar={handleEliminar}
+        // ❌ Se eliminó modalApi={modal}
       />
     </>
   );
